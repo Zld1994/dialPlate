@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">dialPlate 血糖表盘桥接</string>
+    <string name="notification_listener_label">dialPlate 欧态血糖通知监听</string>
+
+    <!-- Header & Language -->
+    <string name="header_title">dialPlate · 欧态血糖表盘桥接</string>
+    <string name="header_subtitle">纯本机零云端：欧态通知栏 / 本地广播 / 127.0.0.1 → 系统日历 → 手表表盘</string>
+    <string name="lang_system">跟随系统</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
+
+    <!-- Card 1: Live Preview -->
+    <string name="card_preview_title">实时表盘预览</string>
+    <string name="switch_bridge_enabled">启用桥接</string>
+    <string name="btn_toggle_service">启动 / 重启后台保活服务</string>
+    <string name="toast_service_started">已启动/刷新后台保活服务</string>
+    <string name="status_waiting_input">等待接收欧态通知 / 本地广播 / 本地 Nightscout 数据\n后台服务：%1$s · 本地NS：%2$s</string>
+    <string name="status_reading_meta">来源：%1$s · 更新时间：%2$s\n状态：%3$s · 后台服务：%4$s · 本地NS：%5$s</string>
+    <string name="status_calendar_line">日历状态：%1$s</string>
+    <string name="status_not_synced_yet">尚未写入日历</string>
+    <string name="state_running">运行中</string>
+    <string name="state_stopped">未运行</string>
+    <string name="state_ns_off">已关闭</string>
+    <string name="state_ns_listening">127.0.0.1:%1$d 监听中</string>
+    <string name="state_ns_error">启动异常(%1$s)</string>
+    <string name="state_ns_pending">待启动</string>
+    <string name="alert_state_sent">已触发断联提醒</string>
+    <string name="alert_state_normal">正常</string>
+
+    <!-- Card 2: Permissions & Brand Setup -->
+    <string name="card_permissions_title">权限与各品牌保活检查</string>
+    <string name="perm_nl_granted">通知使用权：已开启</string>
+    <string name="perm_nl_missing">通知使用权：未开启（必开）</string>
+    <string name="perm_calendar_granted">系统日历读写：已授权</string>
+    <string name="perm_calendar_missing">系统日历读写：未授权（必开）</string>
+    <string name="perm_post_granted">通知发送权限：已授权</string>
+    <string name="perm_post_missing">通知发送权限：未授权（断联提醒用）</string>
+    <string name="perm_battery_granted">忽略电池优化：已开启</string>
+    <string name="perm_battery_missing">忽略电池优化：未关闭（防杀后台）</string>
+    <string name="perm_keepalive_hide_label">隐藏常驻保活通知（不影响断联提醒）</string>
+    <string name="btn_grant">去授权</string>
+    <string name="btn_settings">去设置</string>
+    <string name="btn_hide_keepalive">一键隐藏</string>
+    <string name="toast_nl_settings_error">请到系统设置中开启通知使用权</string>
+    <string name="toast_no_post_perm_needed">当前系统版本无需额外授权</string>
+    <string name="toast_keepalive_settings_fallback">已打开本应用通知管理，请只关闭「后台保活状态（静默）」分类</string>
+
+    <string name="section_brand_guide_title">本机品牌专属设置建议</string>
+    <string name="detected_device_label">当前识别机型：%1$s %2$s（%3$s）</string>
+    <string name="label_select_brand_guide">切换查看其他品牌 / 系统操作建议</string>
+    <string name="btn_open_brand_settings">一键跳转本品牌后台 / 自启动设置</string>
+    <string name="toast_brand_settings_fallback">未能直达品牌专属页，已自动打开本应用详情页</string>
+
+    <!-- Brand Names -->
+    <string name="brand_name_xiaomi">小米 / 红米 / POCO（澎湃 OS / MIUI）</string>
+    <string name="brand_name_huawei">华为（HarmonyOS 4.x / EMUI）</string>
+    <string name="brand_name_honor">荣耀（MagicOS）</string>
+    <string name="brand_name_oppo">OPPO / 一加 / 真我（ColorOS）</string>
+    <string name="brand_name_vivo">vivo / iQOO（OriginOS / Funtouch）</string>
+    <string name="brand_name_samsung">三星（One UI）</string>
+    <string name="brand_name_meizu">魅族（Flyme）</string>
+    <string name="brand_name_google_aosp">Pixel / 原生安卓通用</string>
+    <string name="brand_name_cross_platform">iPhone (iOS) 与纯血鸿蒙 NEXT 说明</string>
+
+    <!-- Brand Guides -->
+    <string name="brand_guide_xiaomi">1. 澎湃 OS 保活：将「欧态健康」「华为运动健康」「dialPlate」均设为“省电策略无限制 + 允许自启动”，并在多任务界面下拉加锁。\n2. 藏掉常驻通知：点上方「一键隐藏」，只关掉「后台保活状态（静默）」类别，保留「血糖数据断联提醒」。\n3. 手表同步：华为运动健康 → 设备 → 日历，开启“将日历数据同步至手表”。</string>
+    <string name="brand_guide_huawei">1. 鸿蒙 4.x 及以下兼容：当前 APK 可直接在 HarmonyOS 4.x / EMUI 手机上正常安装运行。\n2. 应用启动管理：设置 → 应用和服务 → 应用启动管理 → 找到「欧态健康」「华为运动健康」「dialPlate」，关闭“自动管理”，手动全开“允许自启动、允许关联启动、允许后台活动”。\n3. 藏掉常驻通知：点上方「一键隐藏」，仅关闭「后台保活状态（静默）」即可。</string>
+    <string name="brand_guide_honor">1. MagicOS 启动管理：设置 → 应用 → 应用启动管理 → 将「欧态健康」「华为运动健康」「dialPlate」改为手动管理，全开自启动、关联启动与后台活动。\n2. 后台加锁：在最近任务卡片下拉锁定上述三个应用，防止一键清理断开日历同步。\n3. 藏掉常驻通知：点上方「一键隐藏」，仅关闭「后台保活状态（静默）」。</string>
+    <string name="brand_guide_oppo">1. ColorOS 后台权限：应用信息 → 耗电管理 → 为「欧态健康」「华为运动健康」「dialPlate」开启“允许完全后台行为”和“允许自启动”。\n2. 任务加锁：在多任务界面点卡片右上角「⋯ → 锁定」。\n3. 藏掉常驻通知：点上方「一键隐藏」，只关闭「后台保活状态（静默）」通知类别。</string>
+    <string name="brand_guide_vivo">1. OriginOS 保活：i管家（或 设置 → 应用 → 特殊应用权限）→ 允许「欧态健康」「华为运动健康」「dialPlate」后台高耗电及自启动。\n2. 后台加锁：在最近任务界面下拉锁定应用卡片。\n3. 藏掉常驻通知：点上方「一键隐藏」，仅关闭「后台保活状态（静默）」分类。</string>
+    <string name="brand_guide_samsung">1. One UI 电池设置：应用信息 → 电池 → 将「欧态健康」「华为运动健康」「dialPlate」全部设为“不受限制”。\n2. 防休眠名单：设置 → 电池 → 后台使用限制 → 将三者加入“从不休眠的应用程序”。\n3. 藏掉常驻通知：点上方「一键隐藏」，仅关闭「后台保活状态（静默）」即可。</string>
+    <string name="brand_guide_meizu">1. Flyme 后台权限：手机管家 → 权限管理 → 后台管理 → 将「欧态健康」「华为运动健康」「dialPlate」设为“允许后台运行”并开启自启动。\n2. 任务加锁：在多任务列表锁定上述应用。\n3. 藏掉常驻通知：点上方「一键隐藏」，仅关闭「后台保活状态（静默）」。</string>
+    <string name="brand_guide_google_aosp">1. 电池用量：应用信息 → 应用电池用量 → 将「欧态健康」「华为运动健康」「dialPlate」均设为“不受限制”。\n2. 日历同步：确认已授予华为运动健康「日历」权限，并在设备设置中打开“将日历数据同步至手表”。\n3. 藏掉常驻通知：点上方「一键隐藏」，只关闭「后台保活状态（静默）」类别。</string>
+    <string name="brand_guide_cross_platform">• iPhone (iOS) 与纯血鸿蒙 NEXT (5/6)：受系统安全沙箱限制，三方应用无法在本机直接监听其他 App 的通知栏。若需在这两类系统实现同等效果，需利用欧态「小欧生态 → 远程云监控」推送到轻量云端 Nightscout 中转，再由 iOS 快捷指令 / Sugarmate（EventKit）或已签名的鸿蒙 NEXT 原生应用（CalendarKit）拉取并写入系统日历。</string>
+
+    <!-- Card 3: Calendar Sync & Test -->
+    <string name="card_calendar_title">日历目标与快速测试</string>
+    <string name="label_target_calendar">写入目标日历</string>
+    <string name="btn_refresh">刷新</string>
+    <string name="btn_create_sub_calendar">创建/切换到独立「血糖监测」本地子日历</string>
+    <string name="label_window_mode">日程时间窗口模式</string>
+    <string name="window_in_progress">进行中 [当前 ~ +TTL]（GT 5 Pro 已验证）</string>
+    <string name="window_upcoming">即将开始 [+1分 ~ +1分+TTL]</string>
+    <string name="label_update_strategy">事件更新方式</string>
+    <string name="strategy_update_in_place">原地覆盖更新同一条事件（推荐）</string>
+    <string name="strategy_delete_insert">删旧建新（适合排查缓存不刷新）</string>
+    <string name="btn_test_write">测试写入 6.4→ +0.2</string>
+    <string name="btn_clear_event">清除血糖日程</string>
+    <string name="calendar_perm_needed_item">请先授予日历权限</string>
+    <string name="calendar_none_found_item">未检测到可写日历</string>
+    <string name="calendar_tag_local">本地</string>
+    <string name="calendar_spinner_item">%1$s (%2$s · #%3$d)</string>
+    <string name="toast_calendars_refreshed">已刷新系统日历列表</string>
+    <string name="toast_sub_calendar_created">已创建并切换到「血糖监测」本地子日历</string>
+    <string name="toast_sub_calendar_failed">无法创建本地子日历，请使用系统默认日历</string>
+    <string name="toast_grant_calendar_first">请先授予系统日历读写权限</string>
+
+    <!-- Card 4: Data Sources & Thresholds -->
+    <string name="card_config_title">数据源与告警阈值配置</string>
+    <string name="hint_low_threshold">偏低阈值(▼)</string>
+    <string name="hint_high_threshold">偏高阈值(▲)</string>
+    <string name="hint_ttl_minutes">过期(分钟)</string>
+    <string name="switch_stale_alert">超时未更新时补发一次断联震动提醒</string>
+    <string name="hint_target_packages">监听通知包名（逗号分隔，默认 com.ottai.tag）</string>
+    <string name="hint_custom_regex">可选：自定义数值正则（第1捕获组，留空使用内置匹配）</string>
+    <string name="switch_nightscout">启用本地回环 Nightscout (127.0.0.1)</string>
+    <string name="hint_ns_port">端口</string>
+    <string name="hint_ns_secret">api-secret（可留空）</string>
+    <string name="btn_copy_ns_url">复制本地 NS 地址</string>
+    <string name="btn_save_config">保存配置并应用</string>
+    <string name="toast_copied_ns_url">已复制：%1$s</string>
+    <string name="toast_invalid_thresholds">请填写有效的高低血糖阈值（偏低需小于偏高）</string>
+    <string name="toast_invalid_ttl">过期时间请设置在 5 ~ 60 分钟之间</string>
+    <string name="toast_invalid_port">Nightscout 端口请设置在 1024 ~ 65535 之间</string>
+    <string name="toast_config_saved">配置已保存并应用</string>
+
+    <!-- Card 5: Debug Logs -->
+    <string name="card_logs_title">欧态通知抓包调试日志（最近 20 条）</string>
+    <string name="btn_clear">清空</string>
+    <string name="logs_empty">暂无捕获记录。授予「通知使用权」且血糖 App 有常驻通知后，将在此显示原始文案与解析结果。</string>
+    <string name="log_entry_format">[%1$s] %2$s (%3$s)\n标题: %4$s\n正文: %5$s\n结果: %6$s</string>
+
+    <!-- Sources & Outcomes -->
+    <string name="source_notification">欧态通知栏</string>
+    <string name="source_local_broadcast">本地广播</string>
+    <string name="source_local_nightscout">本地 Nightscout</string>
+    <string name="source_manual_test">手动测试</string>
+
+    <string name="outcome_no_glucose">未解析到血糖</string>
+    <string name="outcome_synced">已同步: %1$s</string>
+    <string name="outcome_duplicate">重复读数已跳过</string>
+    <string name="outcome_paused">桥接已暂停</string>
+    <string name="outcome_calendar_failed">日历写入失败</string>
+    <string name="log_custom_view_only">(无纯文本，仅有自定义视图)</string>
+
+    <!-- Notifications -->
+    <string name="channel_keepalive_name">后台保活状态（静默）</string>
+    <string name="channel_keepalive_desc">用于保持血糖同步与本地接收服务后台运行，不会触发手表震动</string>
+    <string name="channel_disconnect_name">血糖数据断联提醒</string>
+    <string name="channel_disconnect_desc">当连续超过设定时间未抓到新血糖数据时发送一次断联提醒</string>
+    <string name="notif_keepalive_title_reading">表盘血糖：%1$s</string>
+    <string name="notif_keepalive_title_idle">dialPlate 血糖桥接运行中</string>
+    <string name="notif_keepalive_ns_on">NS:%1$d</string>
+    <string name="notif_keepalive_ns_off">NS关闭</string>
+    <string name="notif_keepalive_text_reading">更新 %1$s · %2$s · %3$s</string>
+    <string name="notif_keepalive_text_idle">等待欧态通知 / 本地广播 / %1$s</string>
+    <string name="notif_disconnect_last_reading">上次值 %1$s（%2$s）</string>
+    <string name="notif_disconnect_no_reading">尚未收到血糖数据</string>
+    <string name="notif_disconnect_title">血糖数据已超过 %1$d 分钟未更新</string>
+    <string name="notif_disconnect_text">%1$s，表盘日程已过期，请检查蓝牙与后台保活</string>
+    <string name="notif_disconnect_big_text">%1$s。系统日历中的表盘血糖日程已到达过期时间，请检查血糖 App 蓝牙连接与手机后台状态。</string>
+
+    <!-- Calendar Sync Messages -->
+    <string name="cal_local_display_name">血糖监测</string>
+    <string name="cal_fallback_name">日历 #%1$d</string>
+    <string name="cal_err_no_permission">缺少日历读写权限，未写入</string>
+    <string name="cal_err_no_writable">未找到可写的系统日历账户</string>
+    <string name="cal_err_empty_uri">系统日历插入返回空 URI</string>
+    <string name="cal_err_write_failed">日历写入失败: %1$s</string>
+    <string name="cal_status_updated">已更新「%1$s」(%2$s)</string>
+    <string name="cal_status_inserted">已写入「%1$s」(%2$s)</string>
+    <string name="cal_clear_no_permission">缺少日历权限，无法清除</string>
+    <string name="cal_clear_no_event">当前没有已记录的血糖事件</string>
+    <string name="cal_clear_deleted">已清除当前血糖日程</string>
+    <string name="cal_clear_not_found">原血糖日程已不存在，已重置记录</string>
+    <string name="cal_desc_header">dialPlate 自动同步血糖（仅供趋势参考）</string>
+    <string name="cal_desc_value">数值: %1$s mmol/L %2$s</string>
+    <string name="cal_desc_delta">变化: %1$s mmol/L</string>
+    <string name="cal_desc_delta_none">无</string>
+    <string name="cal_desc_source">来源: %1$s</string>
+    <string name="cal_desc_time">时间: %1$s</string>
+</resources>

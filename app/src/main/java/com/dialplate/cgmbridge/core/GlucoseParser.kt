@@ -22,11 +22,13 @@ object GlucoseParser {
     )
 
     private val TIME_LABEL_REGEX = Pattern.compile(
-        """(?:更新时间|更新|Time)\s*[:：]\s*([^\s·|,，]+)"""
+        """(?:更新时间|更新|last\s+updated|updated\s+at|updated|time)\s*[:：]?\s*(\d{1,2}:\d{2}(?:\s*[AP]M\b)?|[^\s·|,，]+)""",
+        Pattern.CASE_INSENSITIVE
     )
 
     private val GLUCOSE_CONTEXT_HINTS = listOf(
         "mmol", "mg/dl", "血糖", "葡萄糖", "cgm", "更新时间",
+        "glucose", "updated", "ottai", "dexcom", "libre", "sibionics", "bg",
         "↑↑", "⇈", "↑", "↗", "→", "↘", "↓", "↓↓", "⇊"
     )
 
@@ -159,6 +161,16 @@ object GlucoseParser {
             "下降" to "↓",
             "平稳" to "→",
             "稳定" to "→",
+            "rising quickly" to "↑↑",
+            "rapidly rising" to "↑↑",
+            "rising slowly" to "↗",
+            "falling quickly" to "↓↓",
+            "rapidly falling" to "↓↓",
+            "falling slowly" to "↘",
+            "rising" to "↑",
+            "falling" to "↓",
+            "steady" to "→",
+            "stable" to "→",
             "doubleup" to "↑↑",
             "singleup" to "↑",
             "fortyfiveup" to "↗",

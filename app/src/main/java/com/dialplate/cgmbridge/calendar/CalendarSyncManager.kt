@@ -8,6 +8,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.CalendarContract
 import androidx.core.content.ContextCompat
+import com.dialplate.cgmbridge.R
+import com.dialplate.cgmbridge.core.AppLocaleHelper
 import com.dialplate.cgmbridge.core.BridgePrefs
 import com.dialplate.cgmbridge.core.CalendarOption
 import com.dialplate.cgmbridge.core.CalendarUpdateStrategy
@@ -28,7 +30,6 @@ data class CalendarSyncResult(
 object CalendarSyncManager {
 
     private const val LOCAL_ACCOUNT_NAME = "dialPlate"
-    private const val LOCAL_CALENDAR_NAME = "血糖监测"
     private const val LOCAL_CALENDAR_COLOR = 0xFF2E7D32.toInt()
 
     fun hasCalendarPermission(context: Context): Boolean {
@@ -45,6 +46,7 @@ object CalendarSyncManager {
 
     fun listWritableCalendars(context: Context): List<CalendarOption> {
         if (!hasCalendarPermission(context)) return emptyList()
+        val loc = AppLocaleHelper.localizedContext(context)
         val projection = arrayOf(
             CalendarContract.Calendars._ID,
             CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
@@ -73,7 +75,8 @@ object CalendarSyncManager {
 
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(idIdx)
-                    val displayName = cursor.getString(nameIdx)?.ifBlank { "日历 #$id" } ?: "日历 #$id"
+                    val fallback = loc.getString(R.string.cal_fallback_name, id)
+                    val displayName = cursor.getString(nameIdx)?.ifBlank { fallback } ?: fallback
                     val accName = cursor.getString(accNameIdx) ?: ""
                     val accType = cursor.getString(accTypeIdx) ?: ""
                     val color = if (cursor.isNull(colorIdx)) LOCAL_CALENDAR_COLOR else cursor.getInt(colorIdx)
@@ -108,6 +111,7 @@ object CalendarSyncManager {
         if (!hasCalendarPermission(context)) return null
         findDedicatedLocalCalendarId(context)?.let { return it }
 
+        val loc = AppLocaleHelper.localizedContext(context)
         val syncUri = asSyncAdapter(
             CalendarContract.Calendars.CONTENT_URI,
             LOCAL_ACCOUNT_NAME,
@@ -117,7 +121,7 @@ object CalendarSyncManager {
             put(CalendarContract.Calendars.ACCOUNT_NAME, LOCAL_ACCOUNT_NAME)
             put(CalendarContract.Calendars.ACCOUNT_TYPE, CalendarContract.ACCOUNT_TYPE_LOCAL)
             put(CalendarContract.Calendars.NAME, "dialPlate_cgm")
-            put(CalendarContract.Calendars.CALENDAR_DISPLAY_NAME, LOCAL_CALENDAR_NAME)
+            put(CalendarContract.Calendars.CALENDAR_DISPLAY_NAME, loc.getString(R.string.cal_local_display_name))
             put(CalendarContract.Calendars.CALENDAR_COLOR, LOCAL_CALENDAR_COLOR)
             put(
                 CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL,
@@ -144,6 +148,7 @@ object CalendarSyncManager {
             all.firstOrNull { it.id == preferredId }?.let { return it }
         }
 
+        val loc = AppLocaleHelper.localizedContext(context)
         val localId = ensureLocalCgmCalendar(context)
         if (localId != null) {
             prefs.targetCalendarId = localId
@@ -151,7 +156,7 @@ object CalendarSyncManager {
             refreshed.firstOrNull { it.id == localId }?.let { return it }
             return CalendarOption(
                 id = localId,
-                displayName = LOCAL_CALENDAR_NAME,
+                displayName = loc.getString(R.string.cal_local_display_name),
                 accountName = LOCAL_ACCOUNT_NAME,
                 accountType = CalendarContract.ACCOUNT_TYPE_LOCAL,
                 color = LOCAL_CALENDAR_COLOR
@@ -166,15 +171,16 @@ object CalendarSyncManager {
         reading: ProcessedReading,
         prefs: BridgePrefs
     ): CalendarSyncResult {
+        val loc = AppLocaleHelper.localizedContext(context)
         if (!hasCalendarPermission(context)) {
-            val msg = "缺少日历读写权限，未写入"
+            val msg = loc.getString(R.string.cal_err_no_permission)
             prefs.lastCalendarSyncStatus = msg
             return CalendarSyncResult(false, msg)
         }
 
         val targetCal = resolveTargetCalendar(context, prefs)
         if (targetCal == null) {
-            val msg = "未找到可写的系统日历账户"
+            val msg = loc.getString(R.string.cal_err_no_writable)
             prefs.lastCalendarSyncStatus = msg
             return CalendarSyncResult(false, msg)
         }
@@ -197,7 +203,7 @@ object CalendarSyncManager {
         val values = ContentValues().apply {
             put(CalendarContract.Events.CALENDAR_ID, targetCal.id)
             put(CalendarContract.Events.TITLE, reading.formattedTitle)
-            put(CalendarContract.Events.DESCRIPTION, buildDescription(reading))
+            put(CalendarContract.Events.DESCRIPTION, buildDescription(loc, reading))
             put(CalendarContract.Events.DTSTART, dtStart)
             put(CalendarContract.Events.DTEND, dtEnd)
             put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
@@ -219,7 +225,7 @@ object CalendarSyncManager {
             }.getOrDefault(0)
 
             if (updatedRows > 0) {
-                val msg = "已更新「${targetCal.displayName}」(${reading.formattedTitle})"
+                val msg = loc.getString(R.string.cal_status_updated, targetCal.displayName, reading.formattedTitle)
                 prefs.lastCalendarSyncStatus = msg
                 prefs.lastCalendarSyncTimeMs = now
                 return CalendarSyncResult(true, msg, existingId, targetCal.id)
@@ -235,29 +241,32 @@ object CalendarSyncManager {
 
         return runCatching {
             val insertedUri = resolver.insert(CalendarContract.Events.CONTENT_URI, values)
-                ?: return@runCatching CalendarSyncResult(false, "系统日历插入返回空 URI")
+                ?: return@runCatching CalendarSyncResult(false, loc.getString(R.string.cal_err_empty_uri))
             val newId = ContentUris.parseId(insertedUri)
             prefs.lastEventId = newId
             prefs.lastEventCalendarId = targetCal.id
-            val msg = "已写入「${targetCal.displayName}」(${reading.formattedTitle})"
+            val msg = loc.getString(R.string.cal_status_inserted, targetCal.displayName, reading.formattedTitle)
             prefs.lastCalendarSyncStatus = msg
             prefs.lastCalendarSyncTimeMs = now
             CalendarSyncResult(true, msg, newId, targetCal.id)
         }.getOrElse { ex ->
-            val msg = "日历写入失败: ${ex.message ?: ex.javaClass.simpleName}"
+            val errDetail = ex.message ?: ex.javaClass.simpleName
+            val msg = loc.getString(R.string.cal_err_write_failed, errDetail)
             prefs.lastCalendarSyncStatus = msg
             CalendarSyncResult(false, msg)
         }
     }
 
     fun clearCurrentEvent(context: Context, prefs: BridgePrefs): String {
+        val loc = AppLocaleHelper.localizedContext(context)
         if (!hasCalendarPermission(context)) {
-            return "缺少日历权限，无法清除"
+            return loc.getString(R.string.cal_clear_no_permission)
         }
         val eventId = prefs.lastEventId
         if (eventId <= 0L) {
-            prefs.lastCalendarSyncStatus = "当前没有已记录的血糖事件"
-            return prefs.lastCalendarSyncStatus
+            val msg = loc.getString(R.string.cal_clear_no_event)
+            prefs.lastCalendarSyncStatus = msg
+            return msg
         }
         val deleted = runCatching {
             val uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId)
@@ -265,21 +274,33 @@ object CalendarSyncManager {
         }.getOrDefault(0)
         prefs.lastEventId = -1L
         prefs.lastEventCalendarId = -1L
-        val msg = if (deleted > 0) "已清除当前血糖日程" else "原血糖日程已不存在，已重置记录"
+        val msg = if (deleted > 0) {
+            loc.getString(R.string.cal_clear_deleted)
+        } else {
+            loc.getString(R.string.cal_clear_not_found)
+        }
         prefs.lastCalendarSyncStatus = msg
         prefs.lastCalendarSyncTimeMs = System.currentTimeMillis()
         return msg
     }
 
-    private fun buildDescription(reading: ProcessedReading): String {
-        val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA)
-        val deltaText = reading.deltaMmol?.let { String.format(Locale.US, "%+.1f", it) } ?: "无"
+    private fun buildDescription(loc: Context, reading: ProcessedReading): String {
+        val locale = loc.resources.configuration.locales[0] ?: Locale.getDefault()
+        val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", locale)
+        val deltaText = reading.deltaMmol?.let { String.format(Locale.US, "%+.1f", it) }
+            ?: loc.getString(R.string.cal_desc_delta_none)
         return buildString {
-            appendLine("dialPlate 自动同步血糖（仅供趋势参考）")
-            appendLine("数值: ${String.format(Locale.US, "%.1f", reading.mmol)} mmol/L ${reading.trendArrow}")
-            appendLine("变化: $deltaText mmol/L")
-            appendLine("来源: ${reading.source.displayName}")
-            append("时间: ${fmt.format(Date(reading.timestampMs))}")
+            appendLine(loc.getString(R.string.cal_desc_header))
+            appendLine(
+                loc.getString(
+                    R.string.cal_desc_value,
+                    String.format(Locale.US, "%.1f", reading.mmol),
+                    reading.trendArrow
+                )
+            )
+            appendLine(loc.getString(R.string.cal_desc_delta, deltaText))
+            appendLine(loc.getString(R.string.cal_desc_source, AppLocaleHelper.sourceLabel(loc, reading.source)))
+            append(loc.getString(R.string.cal_desc_time, fmt.format(Date(reading.timestampMs))))
         }
     }
 

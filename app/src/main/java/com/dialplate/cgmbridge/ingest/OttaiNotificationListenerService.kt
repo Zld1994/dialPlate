@@ -10,6 +10,8 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.RemoteViews
 import android.widget.TextView
+import com.dialplate.cgmbridge.R
+import com.dialplate.cgmbridge.core.AppLocaleHelper
 import com.dialplate.cgmbridge.core.BridgePrefs
 import com.dialplate.cgmbridge.core.GlucoseParser
 import com.dialplate.cgmbridge.core.GlucosePipeline
@@ -81,15 +83,20 @@ class OttaiNotificationListenerService : NotificationListenerService() {
             }
         }
 
+        val loc = AppLocaleHelper.localizedContext(applicationContext)
         val outcomeLabel = if (parsed == null) {
-            "未解析到血糖"
+            loc.getString(R.string.outcome_no_glucose)
         } else {
             val outcome = GlucosePipeline.process(applicationContext, parsed)
             when (outcome.status) {
-                PipelineStatus.SYNCED -> "已同步: ${outcome.reading?.formattedTitle.orEmpty()}"
-                PipelineStatus.DUPLICATE_IGNORED -> "重复读数已跳过"
-                PipelineStatus.PAUSED -> "桥接已暂停"
-                PipelineStatus.CALENDAR_FAILED -> outcome.syncResult?.message ?: "日历写入失败"
+                PipelineStatus.SYNCED -> loc.getString(
+                    R.string.outcome_synced,
+                    outcome.reading?.formattedTitle.orEmpty()
+                )
+                PipelineStatus.DUPLICATE_IGNORED -> loc.getString(R.string.outcome_duplicate)
+                PipelineStatus.PAUSED -> loc.getString(R.string.outcome_paused)
+                PipelineStatus.CALENDAR_FAILED -> outcome.syncResult?.message
+                    ?: loc.getString(R.string.outcome_calendar_failed)
             }
         }
 
@@ -99,7 +106,7 @@ class OttaiNotificationListenerService : NotificationListenerService() {
                 packageName = pkg,
                 channelId = notification.channelId,
                 title = title,
-                text = combinedBody.ifBlank { "(无纯文本，仅有自定义视图)" },
+                text = combinedBody.ifBlank { loc.getString(R.string.log_custom_view_only) },
                 outcome = outcomeLabel
             )
         )

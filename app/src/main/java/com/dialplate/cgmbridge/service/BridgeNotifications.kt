@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.dialplate.cgmbridge.R
+import com.dialplate.cgmbridge.core.AppLocaleHelper
 import com.dialplate.cgmbridge.core.BridgePrefs
 import com.dialplate.cgmbridge.core.ProcessedReading
 import java.text.SimpleDateFormat
@@ -27,14 +28,15 @@ object BridgeNotifications {
     const val ID_DISCONNECT = 1002
 
     fun ensureChannels(context: Context) {
+        val loc = AppLocaleHelper.localizedContext(context)
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
 
         val keepAlive = NotificationChannel(
             CHANNEL_KEEPALIVE,
-            "后台保活状态（静默）",
+            loc.getString(R.string.channel_keepalive_name),
             NotificationManager.IMPORTANCE_MIN
         ).apply {
-            description = "用于保持血糖同步与本地接收服务后台运行，不会触发手表震动"
+            description = loc.getString(R.string.channel_keepalive_desc)
             setShowBadge(false)
             setSound(null, null)
             enableVibration(false)
@@ -42,10 +44,10 @@ object BridgeNotifications {
 
         val disconnect = NotificationChannel(
             CHANNEL_DISCONNECT,
-            "血糖数据断联提醒",
+            loc.getString(R.string.channel_disconnect_name),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "当连续超过设定时间未抓到新血糖数据时发送一次断联提醒"
+            description = loc.getString(R.string.channel_disconnect_desc)
             enableVibration(true)
         }
 
@@ -67,18 +69,31 @@ object BridgeNotifications {
         prefs: BridgePrefs
     ): Notification {
         ensureChannels(context)
+        val loc = AppLocaleHelper.localizedContext(context)
+        val locale = loc.resources.configuration.locales[0] ?: Locale.getDefault()
+
         val title = if (reading != null) {
-            "表盘血糖：${reading.formattedTitle}"
+            loc.getString(R.string.notif_keepalive_title_reading, reading.formattedTitle)
         } else {
-            "dialPlate 血糖桥接运行中"
+            loc.getString(R.string.notif_keepalive_title_idle)
         }
 
-        val nsText = if (prefs.nightscoutEnabled) "NS:${prefs.nightscoutPort}" else "NS关闭"
-        val text = if (reading != null) {
-            val timeStr = SimpleDateFormat("HH:mm", Locale.CHINA).format(Date(reading.timestampMs))
-            "更新 $timeStr · ${reading.source.displayName} · $nsText"
+        val nsText = if (prefs.nightscoutEnabled) {
+            loc.getString(R.string.notif_keepalive_ns_on, prefs.nightscoutPort)
         } else {
-            "等待欧态通知 / 本地广播 / $nsText"
+            loc.getString(R.string.notif_keepalive_ns_off)
+        }
+
+        val text = if (reading != null) {
+            val timeStr = SimpleDateFormat("HH:mm", locale).format(Date(reading.timestampMs))
+            loc.getString(
+                R.string.notif_keepalive_text_reading,
+                timeStr,
+                AppLocaleHelper.sourceLabel(loc, reading.source),
+                nsText
+            )
+        } else {
+            loc.getString(R.string.notif_keepalive_text_idle, nsText)
         }
 
         return NotificationCompat.Builder(context, CHANNEL_KEEPALIVE)
@@ -108,19 +123,21 @@ object BridgeNotifications {
     fun showDisconnectAlert(context: Context, staleMinutes: Int, lastReading: ProcessedReading?) {
         if (!hasPostNotificationPermission(context)) return
         ensureChannels(context)
+        val loc = AppLocaleHelper.localizedContext(context)
+        val locale = loc.resources.configuration.locales[0] ?: Locale.getDefault()
 
         val lastInfo = lastReading?.let {
-            val timeStr = SimpleDateFormat("HH:mm", Locale.CHINA).format(Date(it.timestampMs))
-            "上次值 ${it.formattedTitle}（$timeStr）"
-        } ?: "尚未收到血糖数据"
+            val timeStr = SimpleDateFormat("HH:mm", locale).format(Date(it.timestampMs))
+            loc.getString(R.string.notif_disconnect_last_reading, it.formattedTitle, timeStr)
+        } ?: loc.getString(R.string.notif_disconnect_no_reading)
 
         val notification = NotificationCompat.Builder(context, CHANNEL_DISCONNECT)
             .setSmallIcon(R.drawable.ic_stat_glucose)
-            .setContentTitle("血糖数据已超过 ${staleMinutes} 分钟未更新")
-            .setContentText("$lastInfo，表盘日程已过期，请检查欧态蓝牙与后台保活")
+            .setContentTitle(loc.getString(R.string.notif_disconnect_title, staleMinutes))
+            .setContentText(loc.getString(R.string.notif_disconnect_text, lastInfo))
             .setStyle(
                 NotificationCompat.BigTextStyle()
-                    .bigText("$lastInfo。系统日历中的表盘血糖日程已到达过期时间，请检查欧态健康连接与手机后台状态。")
+                    .bigText(loc.getString(R.string.notif_disconnect_big_text, lastInfo))
             )
             .setAutoCancel(true)
             .setOngoing(false)

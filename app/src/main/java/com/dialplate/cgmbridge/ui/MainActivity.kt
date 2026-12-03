@@ -15,7 +15,9 @@ import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
@@ -23,12 +25,15 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.dialplate.cgmbridge.R
 import com.dialplate.cgmbridge.calendar.CalendarSyncManager
+import com.dialplate.cgmbridge.core.AppLocaleHelper
 import com.dialplate.cgmbridge.core.BridgePrefs
 import com.dialplate.cgmbridge.core.CalendarOption
 import com.dialplate.cgmbridge.core.CalendarUpdateStrategy
 import com.dialplate.cgmbridge.core.CalendarWindowMode
 import com.dialplate.cgmbridge.core.GlucosePipeline
 import com.dialplate.cgmbridge.databinding.ActivityMainBinding
+import com.dialplate.cgmbridge.device.DeviceBrand
+import com.dialplate.cgmbridge.device.DeviceSettingsLauncher
 import com.dialplate.cgmbridge.ingest.OttaiNotificationListenerService
 import com.dialplate.cgmbridge.service.BridgeForegroundService
 import com.dialplate.cgmbridge.service.BridgeNotifications
@@ -43,7 +48,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var prefs: BridgePrefs
 
     private var calendarOptions: List<CalendarOption> = emptyList()
+    private val brandOptions: List<DeviceBrand> = DeviceBrand.selectableGuides()
+    private var selectedGuideBrand: DeviceBrand = DeviceBrand.GOOGLE_AOSP
+
     private var suppressCalendarSelection = false
+    private var suppressLanguageSelection = false
+    private var suppressBrandSelection = false
 
     private val calendarPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -66,6 +76,8 @@ class MainActivity : AppCompatActivity() {
         prefs = BridgePrefs(this)
         BridgeNotifications.ensureChannels(this)
         applySystemBarInsets()
+        syncLanguageToggleFromAppCompat()
+        setupDeviceBrandSection()
         bindStaticInputsFromPrefs()
         setupListeners()
         observePipelineUpdates()
@@ -77,7 +89,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        BridgeNotifications.ensureChannels(this)
+        BridgeNotifications.updateKeepAliveIfActive(this, prefs.getLastReading(), prefs)
         OttaiNotificationListenerService.requestRebindIfEnabled(this)
+        syncLanguageToggleFromAppCompat()
         refreshCalendars()
         refreshAllUi()
     }
@@ -97,6 +112,45 @@ class MainActivity : AppCompatActivity() {
             )
             insets
         }
+    }
+
+    private fun syncLanguageToggleFromAppCompat() {
+        val tags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        val targetButtonId = when {
+            tags.startsWith("zh", ignoreCase = true) -> R.id.btnLangZh
+            tags.startsWith("en", ignoreCase = true) -> R.id.btnLangEn
+            else -> R.id.btnLangSystem
+        }
+        suppressLanguageSelection = true
+        if (binding.toggleLanguage.checkedButtonId != targetButtonId) {
+            binding.toggleLanguage.check(targetButtonId)
+        }
+        suppressLanguageSelection = false
+    }
+
+    private fun setupDeviceBrandSection() {
+        val detected = DeviceSettingsLauncher.detectCurrentBrand()
+        selectedGuideBrand = detected
+
+        binding.tvDetectedDevice.text = getString(
+            R.string.detected_device_label,
+            Build.MANUFACTURER,
+            Build.MODEL,
+            DeviceSettingsLauncher.brandDisplayName(this, detected)
+        )
+
+        val labels = brandOptions.map { DeviceSettingsLauncher.brandDisplayName(this, it) }
+        suppressBrandSelection = true
+        binding.spinnerDeviceBrand.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            labels
+        )
+        val defaultIdx = brandOptions.indexOf(detected).coerceAtLeast(0)
+        binding.spinnerDeviceBrand.setSelection(defaultIdx)
+        suppressBrandSelection = false
+
+        binding.tvBrandGuide.text = DeviceSettingsLauncher.brandGuideText(this, selectedGuideBrand)
     }
 
     private fun bindStaticInputsFromPrefs() {
@@ -122,6 +176,30 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
+        binding.toggleLanguage.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || suppressLanguageSelection) return@addOnButtonCheckedListener
+            val targetTags = when (checkedId) {
+                R.id.btnLangZh -> "zh-CN"
+                R.id.btnLangEn -> "en"
+                else -> ""
+            }
+            val currentTags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+            val alreadyMatches = when {
+                targetTags.isEmpty() -> currentTags.isEmpty()
+                targetTags.startsWith("zh") -> currentTags.startsWith("zh", ignoreCase = true)
+                targetTags.startsWith("en") -> currentTags.startsWith("en", ignoreCase = true)
+                else -> currentTags == targetTags
+            }
+            if (!alreadyMatches) {
+                val newLocales = if (targetTags.isEmpty()) {
+                    LocaleListCompat.getEmptyLocaleList()
+                } else {
+                    LocaleListCompat.forLanguageTags(targetTags)
+                }
+                AppCompatDelegate.setApplicationLocales(newLocales)
+            }
+        }
+
         binding.switchBridgeEnabled.setOnCheckedChangeListener { _, isChecked ->
             prefs.bridgeEnabled = isChecked
             if (isChecked) {
@@ -136,7 +214,7 @@ class MainActivity : AppCompatActivity() {
             prefs.bridgeEnabled = true
             binding.switchBridgeEnabled.isChecked = true
             BridgeForegroundService.start(this)
-            showToast("已启动/刷新后台保活服务")
+            showToast(getString(R.string.toast_service_started))
             refreshAllUi()
         }
 
@@ -144,7 +222,7 @@ class MainActivity : AppCompatActivity() {
             runCatching {
                 startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             }.onFailure {
-                showToast("请到系统设置中开启通知使用权")
+                showToast(getString(R.string.toast_nl_settings_error))
             }
         }
 
@@ -158,7 +236,7 @@ class MainActivity : AppCompatActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 postNotificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else {
-                showToast("当前系统版本无需额外授权")
+                showToast(getString(R.string.toast_no_post_perm_needed))
             }
         }
 
@@ -173,9 +251,39 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        binding.btnHideKeepAliveNotification.setOnClickListener {
+            val openedChannel = DeviceSettingsLauncher.openKeepAliveChannelSettings(this)
+            if (!openedChannel) {
+                showToast(getString(R.string.toast_keepalive_settings_fallback))
+            }
+        }
+
+        binding.spinnerDeviceBrand.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (suppressBrandSelection) return
+                val chosen = brandOptions.getOrNull(position) ?: return
+                selectedGuideBrand = chosen
+                binding.tvBrandGuide.text = DeviceSettingsLauncher.brandGuideText(this@MainActivity, chosen)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        binding.btnOpenBrandSettings.setOnClickListener {
+            val targetBrand = if (selectedGuideBrand == DeviceBrand.CROSS_PLATFORM_NOTE) {
+                DeviceSettingsLauncher.detectCurrentBrand()
+            } else {
+                selectedGuideBrand
+            }
+            val openedOem = DeviceSettingsLauncher.openAutoStartOrAppSettings(this, targetBrand)
+            if (!openedOem) {
+                showToast(getString(R.string.toast_brand_settings_fallback))
+            }
+        }
+
         binding.btnRefreshCalendars.setOnClickListener {
             refreshCalendars()
-            showToast("已刷新系统日历列表")
+            showToast(getString(R.string.toast_calendars_refreshed))
         }
 
         binding.btnCreateSubCalendar.setOnClickListener {
@@ -189,9 +297,9 @@ class MainActivity : AppCompatActivity() {
             if (id != null) {
                 prefs.targetCalendarId = id
                 refreshCalendars()
-                showToast("已创建并切换到「血糖监测」本地子日历")
+                showToast(getString(R.string.toast_sub_calendar_created))
             } else {
-                showToast("无法创建本地子日历，请使用系统默认日历")
+                showToast(getString(R.string.toast_sub_calendar_failed))
             }
         }
 
@@ -226,7 +334,7 @@ class MainActivity : AppCompatActivity() {
                 calendarPermissionLauncher.launch(
                     arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
                 )
-                showToast("请先授予系统日历读写权限")
+                showToast(getString(R.string.toast_grant_calendar_first))
                 return@setOnClickListener
             }
             val result = GlucosePipeline.runManualTest(this)
@@ -245,7 +353,7 @@ class MainActivity : AppCompatActivity() {
             val url = "http://127.0.0.1:$port/api/v1/entries"
             val clipboard = getSystemService(ClipboardManager::class.java)
             clipboard?.setPrimaryClip(ClipData.newPlainText("Local Nightscout URL", url))
-            showToast("已复制：$url")
+            showToast(getString(R.string.toast_copied_ns_url, url))
         }
 
         binding.btnSaveConfig.setOnClickListener {
@@ -265,15 +373,15 @@ class MainActivity : AppCompatActivity() {
         val port = binding.etNightscoutPort.text?.toString()?.toIntOrNull()
 
         if (low == null || high == null || low >= high) {
-            showToast("请填写有效的高低血糖阈值（偏低需小于偏高）")
+            showToast(getString(R.string.toast_invalid_thresholds))
             return
         }
         if (ttl == null || ttl !in 5..60) {
-            showToast("过期时间请设置在 5 ~ 60 分钟之间")
+            showToast(getString(R.string.toast_invalid_ttl))
             return
         }
         if (port == null || port !in 1024..65535) {
-            showToast("Nightscout 端口请设置在 1024 ~ 65535 之间")
+            showToast(getString(R.string.toast_invalid_port))
             return
         }
 
@@ -290,7 +398,7 @@ class MainActivity : AppCompatActivity() {
         if (prefs.bridgeEnabled) {
             BridgeForegroundService.start(this)
         }
-        showToast("配置已保存并应用")
+        showToast(getString(R.string.toast_config_saved))
         refreshAllUi()
     }
 
@@ -311,7 +419,7 @@ class MainActivity : AppCompatActivity() {
             binding.spinnerCalendars.adapter = ArrayAdapter(
                 this,
                 android.R.layout.simple_spinner_dropdown_item,
-                listOf("请先授予日历权限")
+                listOf(getString(R.string.calendar_perm_needed_item))
             )
             suppressCalendarSelection = false
             return
@@ -323,15 +431,19 @@ class MainActivity : AppCompatActivity() {
             binding.spinnerCalendars.adapter = ArrayAdapter(
                 this,
                 android.R.layout.simple_spinner_dropdown_item,
-                listOf("未检测到可写日历")
+                listOf(getString(R.string.calendar_none_found_item))
             )
             suppressCalendarSelection = false
             return
         }
 
         val labels = calendarOptions.map { option ->
-            val tag = if (option.accountType == "LOCAL") "本地" else option.accountType
-            "${option.displayName} ($tag · #${option.id})"
+            val tag = if (option.accountType == "LOCAL") {
+                getString(R.string.calendar_tag_local)
+            } else {
+                option.accountType
+            }
+            getString(R.string.calendar_spinner_item, option.displayName, tag, option.id)
         }
         suppressCalendarSelection = true
         binding.spinnerCalendars.adapter = ArrayAdapter(
@@ -354,25 +466,45 @@ class MainActivity : AppCompatActivity() {
         val last = prefs.getLastReading()
         binding.tvPreviewTitle.text = last?.formattedTitle ?: "--"
 
-        val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.CHINA)
-        val serviceState = if (BridgeForegroundService.isRunning) "运行中" else "未运行"
+        val uiLocale = resources.configuration.locales[0] ?: Locale.getDefault()
+        val timeFmt = SimpleDateFormat("HH:mm:ss", uiLocale)
+        val serviceState = if (BridgeForegroundService.isRunning) {
+            getString(R.string.state_running)
+        } else {
+            getString(R.string.state_stopped)
+        }
         val nsState = when {
-            !prefs.nightscoutEnabled -> "已关闭"
-            BridgeForegroundService.nightscoutRunning -> "127.0.0.1:${BridgeForegroundService.activeNightscoutPort} 监听中"
-            BridgeForegroundService.lastServerError != null -> "启动异常(${BridgeForegroundService.lastServerError})"
-            else -> "待启动"
+            !prefs.nightscoutEnabled -> getString(R.string.state_ns_off)
+            BridgeForegroundService.nightscoutRunning ->
+                getString(R.string.state_ns_listening, BridgeForegroundService.activeNightscoutPort)
+            BridgeForegroundService.lastServerError != null ->
+                getString(R.string.state_ns_error, BridgeForegroundService.lastServerError.orEmpty())
+            else -> getString(R.string.state_ns_pending)
         }
 
         val readingInfo = if (last != null) {
-            val alertInfo = if (prefs.disconnectAlertSent) "已触发断联提醒" else "正常"
-            "来源：${last.source.displayName} · 更新时间：${timeFmt.format(Date(last.timestampMs))}\n" +
-                "状态：$alertInfo · 后台服务：$serviceState · 本地NS：$nsState"
+            val alertInfo = if (prefs.disconnectAlertSent) {
+                getString(R.string.alert_state_sent)
+            } else {
+                getString(R.string.alert_state_normal)
+            }
+            getString(
+                R.string.status_reading_meta,
+                AppLocaleHelper.sourceLabel(this, last.source),
+                timeFmt.format(Date(last.timestampMs)),
+                alertInfo,
+                serviceState,
+                nsState
+            )
         } else {
-            "等待接收欧态通知 / 本地广播 / 本地 Nightscout 数据\n" +
-                "后台服务：$serviceState · 本地NS：$nsState"
+            getString(R.string.status_waiting_input, serviceState, nsState)
         }
         binding.tvStatusMeta.text = readingInfo
-        binding.tvCalendarSyncStatus.text = "日历状态：${prefs.lastCalendarSyncStatus}"
+
+        val syncStatusText = prefs.lastCalendarSyncStatus.ifBlank {
+            getString(R.string.status_not_synced_yet)
+        }
+        binding.tvCalendarSyncStatus.text = getString(R.string.status_calendar_line, syncStatusText)
 
         refreshPermissionsUi()
         refreshNotificationLogs()
@@ -380,37 +512,45 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshPermissionsUi() {
         val nlOk = OttaiNotificationListenerService.isEnabled(this)
-        binding.tvPermNotificationListener.text = if (nlOk) "通知使用权：已开启" else "通知使用权：未开启（必开）"
+        binding.tvPermNotificationListener.text =
+            getString(if (nlOk) R.string.perm_nl_granted else R.string.perm_nl_missing)
         binding.tvPermNotificationListener.setTextColor(statusColor(nlOk))
 
         val calOk = CalendarSyncManager.hasCalendarPermission(this)
-        binding.tvPermCalendar.text = if (calOk) "系统日历读写：已授权" else "系统日历读写：未授权（必开）"
+        binding.tvPermCalendar.text =
+            getString(if (calOk) R.string.perm_calendar_granted else R.string.perm_calendar_missing)
         binding.tvPermCalendar.setTextColor(statusColor(calOk))
 
         val postOk = BridgeNotifications.hasPostNotificationPermission(this)
-        binding.tvPermPostNotification.text = if (postOk) "通知发送权限：已授权" else "通知发送权限：未授权（断联提醒用）"
+        binding.tvPermPostNotification.text =
+            getString(if (postOk) R.string.perm_post_granted else R.string.perm_post_missing)
         binding.tvPermPostNotification.setTextColor(statusColor(postOk))
 
         val pm = getSystemService(PowerManager::class.java)
         val batteryOk = pm?.isIgnoringBatteryOptimizations(packageName) == true
-        binding.tvPermBattery.text = if (batteryOk) "忽略电池优化：已开启" else "忽略电池优化：未关闭（防杀后台）"
+        binding.tvPermBattery.text =
+            getString(if (batteryOk) R.string.perm_battery_granted else R.string.perm_battery_missing)
         binding.tvPermBattery.setTextColor(statusColor(batteryOk))
     }
 
     private fun refreshNotificationLogs() {
         val logs = prefs.getNotificationLogs()
         if (logs.isEmpty()) {
-            binding.tvNotificationLogs.text =
-                "暂无捕获记录。授予「通知使用权」且欧态健康有常驻通知后，将在此显示原始文案与解析结果。"
+            binding.tvNotificationLogs.text = getString(R.string.logs_empty)
             return
         }
-        val fmt = SimpleDateFormat("HH:mm:ss", Locale.CHINA)
+        val uiLocale = resources.configuration.locales[0] ?: Locale.getDefault()
+        val fmt = SimpleDateFormat("HH:mm:ss", uiLocale)
         val text = logs.joinToString("\n\n") { item ->
-            val timeStr = fmt.format(Date(item.capturedAtMs))
-            "[$timeStr] ${item.packageName} (${item.channelId ?: "-"})\n" +
-                "标题: ${item.title}\n" +
-                "正文: ${item.text}\n" +
-                "结果: ${item.outcome}"
+            getString(
+                R.string.log_entry_format,
+                fmt.format(Date(item.capturedAtMs)),
+                item.packageName,
+                item.channelId ?: "-",
+                item.title,
+                item.text,
+                item.outcome
+            )
         }
         binding.tvNotificationLogs.text = text
     }

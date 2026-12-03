@@ -59,6 +59,34 @@ class GlucoseParserTest {
     }
 
     @Test
+    fun parsesEnglishNotificationsAndTimeLabels() {
+        val sample1 = GlucoseParser.parseNotificationText(
+            title = "Ottai Health",
+            text = "6.4 mmol/L ↗ · Updated: 11:11 PM",
+            timestampMs = 10_000L
+        )
+        assertNotNull(sample1)
+        assertEquals(6.4, sample1!!.mmol, 0.001)
+        assertEquals("↗", sample1.trendArrow)
+        assertEquals("11:11 PM", sample1.sourceTimeLabel)
+
+        val sample2 = GlucoseParser.parseNotificationText(
+            title = "CGM",
+            text = "115 mg/dL Rising slowly · Updated at 08:30",
+            timestampMs = 20_000L
+        )
+        assertNotNull(sample2)
+        assertEquals(6.4, sample2!!.mmol, 0.001)
+        assertEquals("↗", sample2.trendArrow)
+        assertEquals("08:30", sample2.sourceTimeLabel)
+
+        val steady = GlucoseParser.parseNotificationText("Ottai", "5.2 mmol/L Steady", 30_000L)
+        val fallingFast = GlucoseParser.parseNotificationText("Ottai", "3.5 mmol/L Falling quickly", 40_000L)
+        assertEquals("→", steady?.trendArrow)
+        assertEquals("↓↓", fallingFast?.trendArrow)
+    }
+
+    @Test
     fun convertsMgdlToMmol() {
         val parsed = GlucoseParser.parseNotificationText(
             title = "CGM",

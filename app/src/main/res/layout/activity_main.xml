@@ -16,7 +16,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="dialPlate · 欧态血糖表盘桥接"
+            android:text="@string/header_title"
             android:textColor="@color/text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -25,12 +25,48 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:layout_marginBottom="12dp"
-            android:text="纯本机零云端：欧态通知栏 / 本地广播 / 127.0.0.1 → 系统日历 → GT 5 Pro 表盘"
+            android:text="@string/header_subtitle"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
-        <!-- Card 1: 实时状态卡 -->
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/toggleLanguage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="12dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLangSystem"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/lang_system"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLangZh"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/lang_zh"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLangEn"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/lang_en"
+                android:textSize="12sp" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <!-- Card 1: Live Status Preview -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -57,7 +93,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="实时表盘预览"
+                        android:text="@string/card_preview_title"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -66,7 +102,7 @@
                         android:id="@+id/switchBridgeEnabled"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="启用桥接" />
+                        android:text="@string/switch_bridge_enabled" />
                 </LinearLayout>
 
                 <TextView
@@ -85,7 +121,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:lineSpacingExtra="3dp"
-                    android:text="等待数据输入…"
+                    android:text="--"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
@@ -94,7 +130,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="日历状态：尚未写入"
+                    android:text="@string/status_not_synced_yet"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp" />
 
@@ -103,11 +139,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="启动 / 重启后台保活服务" />
+                    android:text="@string/btn_toggle_service" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card 2: 权限与澎湃OS保活检查卡 -->
+        <!-- Card 2: Permissions & Phone-Specific Guide -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -128,7 +164,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:text="权限与小米澎湃 OS 保活检查"
+                    android:text="@string/card_permissions_title"
                     android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -145,7 +181,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="通知使用权：检查中"
+                        android:text="@string/perm_nl_missing"
                         android:textSize="13sp" />
 
                     <com.google.android.material.button.MaterialButton
@@ -153,7 +189,7 @@
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="去授权" />
+                        android:text="@string/btn_grant" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -168,7 +204,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="系统日历读写：检查中"
+                        android:text="@string/perm_calendar_missing"
                         android:textSize="13sp" />
 
                     <com.google.android.material.button.MaterialButton
@@ -176,7 +212,7 @@
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="去授权" />
+                        android:text="@string/btn_grant" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -191,7 +227,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="通知发送权限：检查中"
+                        android:text="@string/perm_post_missing"
                         android:textSize="13sp" />
 
                     <com.google.android.material.button.MaterialButton
@@ -199,7 +235,7 @@
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="去授权" />
+                        android:text="@string/btn_grant" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -214,7 +250,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="忽略电池优化：检查中"
+                        android:text="@string/perm_battery_missing"
                         android:textSize="13sp" />
 
                     <com.google.android.material.button.MaterialButton
@@ -222,22 +258,90 @@
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="去设置" />
+                        android:text="@string/btn_settings" />
                 </LinearLayout>
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingVertical="4dp">
+
+                    <TextView
+                        android:id="@+id/tvKeepAliveHideLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/perm_keepalive_hide_label"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnHideKeepAliveNotification"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/btn_hide_keepalive" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="10dp"
+                    android:background="@color/divider_soft" />
+
                 <TextView
-                    android:id="@+id/tvHyperOsHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_brand_guide_title"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvDetectedDevice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/brand_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:lineSpacingExtra="2dp"
-                    android:text="小米保活建议：请在系统设置中将「欧态健康」「华为运动健康」「dialPlate」均设为“省电策略无限制 + 自启动 + 后台加锁”。如需仅让断联提醒推送到手表，可在华为运动健康中开启 dialPlate 通知权限（常驻保活已设为静默最低优先级）。"
+                    android:text="@string/label_select_brand_guide"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
+
+                <Spinner
+                    android:id="@+id/spinnerDeviceBrand"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" />
+
+                <TextView
+                    android:id="@+id/tvBrandGuide"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOpenBrandSettings"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/btn_open_brand_settings" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card 3: 日历同步与快速测试卡 -->
+        <!-- Card 3: Calendar Sync & Quick Test -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -258,7 +362,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:text="日历目标与快速测试"
+                    android:text="@string/card_calendar_title"
                     android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -266,7 +370,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="写入目标日历"
+                    android:text="@string/label_target_calendar"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
@@ -288,7 +392,7 @@
                         style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="刷新" />
+                        android:text="@string/btn_refresh" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
@@ -297,13 +401,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="创建/切换到独立「血糖监测」本地子日历" />
+                    android:text="@string/btn_create_sub_calendar" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="日程时间窗口模式"
+                    android:text="@string/label_window_mode"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
@@ -317,20 +421,20 @@
                         android:id="@+id/rbWindowInProgress"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="进行中 [当前 ~ +TTL]（GT 5 Pro 已验证）" />
+                        android:text="@string/window_in_progress" />
 
                     <RadioButton
                         android:id="@+id/rbWindowUpcoming"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="即将开始 [+1分 ~ +1分+TTL]" />
+                        android:text="@string/window_upcoming" />
                 </RadioGroup>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="事件更新方式"
+                    android:text="@string/label_update_strategy"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
@@ -344,13 +448,13 @@
                         android:id="@+id/rbUpdateInPlace"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="原地覆盖更新同一条事件（推荐）" />
+                        android:text="@string/strategy_update_in_place" />
 
                     <RadioButton
                         android:id="@+id/rbDeleteInsert"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="删旧建新（适合排查缓存不刷新）" />
+                        android:text="@string/strategy_delete_insert" />
                 </RadioGroup>
 
                 <LinearLayout
@@ -365,7 +469,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:text="测试写入 6.4→ +0.2" />
+                        android:text="@string/btn_test_write" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnClearEvent"
@@ -374,12 +478,12 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:text="清除血糖日程" />
+                        android:text="@string/btn_clear_event" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card 4: 数据源与告警配置卡 -->
+        <!-- Card 4: Data Sources & Thresholds -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -400,7 +504,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:text="数据源与告警阈值配置"
+                    android:text="@string/card_config_title"
                     android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -415,7 +519,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:hint="偏低阈值(▼)">
+                        android:hint="@string/hint_low_threshold">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etLowThreshold"
@@ -429,7 +533,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="4dp"
                         android:layout_weight="1"
-                        android:hint="偏高阈值(▲)">
+                        android:hint="@string/hint_high_threshold">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etHighThreshold"
@@ -443,7 +547,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:hint="过期(分钟)">
+                        android:hint="@string/hint_ttl_minutes">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etTtlMinutes"
@@ -458,13 +562,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="超时未更新时补发一次断联震动提醒" />
+                    android:text="@string/switch_stale_alert" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:hint="监听通知包名（逗号分隔，默认 com.ottai.tag）">
+                    android:hint="@string/hint_target_packages">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etTargetPackages"
@@ -477,7 +581,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:hint="可选：自定义数值正则（第1捕获组，留空使用内置匹配）">
+                    android:hint="@string/hint_custom_regex">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etCustomRegex"
@@ -491,7 +595,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="启用本地回环 Nightscout (127.0.0.1)" />
+                    android:text="@string/switch_nightscout" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -503,7 +607,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:hint="端口">
+                        android:hint="@string/hint_ns_port">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etNightscoutPort"
@@ -517,7 +621,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="2"
-                        android:hint="api-secret（可留空）">
+                        android:hint="@string/hint_ns_secret">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etNightscoutSecret"
@@ -540,7 +644,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:text="复制本地 NS 地址" />
+                        android:text="@string/btn_copy_ns_url" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSaveConfig"
@@ -548,12 +652,12 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:text="保存配置并应用" />
+                        android:text="@string/btn_save_config" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card 5: 欧态通知抓包调试日志卡 -->
+        <!-- Card 5: Captured Notification Log -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -580,7 +684,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="欧态通知抓包调试日志（最近 20 条）"
+                        android:text="@string/card_logs_title"
                         android:textColor="@color/text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -590,7 +694,7 @@
                         style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="清空" />
+                        android:text="@string/btn_clear" />
                 </LinearLayout>
 
                 <TextView
@@ -600,7 +704,7 @@
                     android:layout_marginTop="6dp"
                     android:fontFamily="monospace"
                     android:lineSpacingExtra="3dp"
-                    android:text="暂无捕获记录。授予「通知使用权」后将自动显示欧态通知原文。"
+                    android:text="@string/logs_empty"
                     android:textColor="@color/text_secondary"
                     android:textIsSelectable="true"
                     android:textSize="12sp" />

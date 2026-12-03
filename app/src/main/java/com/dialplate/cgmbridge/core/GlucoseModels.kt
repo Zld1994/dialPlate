@@ -1,15 +1,15 @@
 package com.dialplate.cgmbridge.core
 
-enum class InputSource(val displayName: String) {
-    NOTIFICATION("欧态通知栏"),
-    LOCAL_BROADCAST("本地广播"),
-    LOCAL_NIGHTSCOUT("本地 Nightscout"),
-    MANUAL_TEST("手动测试")
+enum class InputSource {
+    NOTIFICATION,
+    LOCAL_BROADCAST,
+    LOCAL_NIGHTSCOUT,
+    MANUAL_TEST
 }
 
-enum class CalendarWindowMode(val key: String, val label: String) {
-    IN_PROGRESS("IN_PROGRESS", "进行中 [当前 ~ +15分]"),
-    UPCOMING("UPCOMING", "即将开始 [+1分 ~ +16分]");
+enum class CalendarWindowMode(val key: String) {
+    IN_PROGRESS("IN_PROGRESS"),
+    UPCOMING("UPCOMING");
 
     companion object {
         fun fromKey(key: String?): CalendarWindowMode =
@@ -17,9 +17,9 @@ enum class CalendarWindowMode(val key: String, val label: String) {
     }
 }
 
-enum class CalendarUpdateStrategy(val key: String, val label: String) {
-    UPDATE_IN_PLACE("UPDATE_IN_PLACE", "原地更新同一条事件（推荐）"),
-    DELETE_AND_INSERT("DELETE_AND_INSERT", "删旧建新触发同步");
+enum class CalendarUpdateStrategy(val key: String) {
+    UPDATE_IN_PLACE("UPDATE_IN_PLACE"),
+    DELETE_AND_INSERT("DELETE_AND_INSERT");
 
     companion object {
         fun fromKey(key: String?): CalendarUpdateStrategy =

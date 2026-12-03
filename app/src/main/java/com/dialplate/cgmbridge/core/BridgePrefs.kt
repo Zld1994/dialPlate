@@ -75,7 +75,7 @@ class BridgePrefs(context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_DISCONNECT_ALERT_SENT, value).apply()
 
     var lastCalendarSyncStatus: String
-        get() = prefs.getString(KEY_LAST_SYNC_STATUS, "尚未写入日历") ?: "尚未写入日历"
+        get() = prefs.getString(KEY_LAST_SYNC_STATUS, "") ?: ""
         set(value) = prefs.edit().putString(KEY_LAST_SYNC_STATUS, value).apply()
 
     var lastCalendarSyncTimeMs: Long
