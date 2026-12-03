@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#1B6B46</color>
+    <color name="brand_on_primary">#FFFFFF</color>
+    <color name="brand_surface">#F5F7F6</color>
+    <color name="card_surface">#FFFFFF</color>
+    <color name="text_primary">#171C19</color>
+    <color name="text_secondary">#5A655F</color>
+    <color name="status_ok">#1B7F4B</color>
+    <color name="status_warn">#B26A00</color>
+    <color name="status_error">#B3261E</color>
+    <color name="divider_soft">#E2E7E4</color>
+</resources>

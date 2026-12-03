@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">dialPlate 血糖表盘桥接</string>
+    <string name="notification_listener_label">dialPlate 欧态血糖通知监听</string>
+</resources>

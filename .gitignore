@@ -1,3 +1,6 @@
+# Build & CI downloaded artifacts
+dist/
+
 # Gradle & Android build outputs
 .gradle/
 build/
