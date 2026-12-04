@@ -1,13 +1,102 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand_primary">#1B6B46</color>
-    <color name="brand_on_primary">#FFFFFF</color>
-    <color name="brand_surface">#F5F7F6</color>
-    <color name="card_surface">#FFFFFF</color>
-    <color name="text_primary">#171C19</color>
-    <color name="text_secondary">#5A655F</color>
-    <color name="status_ok">#1B7F4B</color>
-    <color name="status_warn">#B26A00</color>
-    <color name="status_error">#B3261E</color>
-    <color name="divider_soft">#E2E7E4</color>
+    <!-- Material 3 Light Palette (Clinical Emerald Seed #146B48) -->
+    <color name="md_theme_light_primary">#146B48</color>
+    <color name="md_theme_light_onPrimary">#FFFFFF</color>
+    <color name="md_theme_light_primaryContainer">#A5F3CA</color>
+    <color name="md_theme_light_onPrimaryContainer">#002113</color>
+    <color name="md_theme_light_secondary">#4C6357</color>
+    <color name="md_theme_light_onSecondary">#FFFFFF</color>
+    <color name="md_theme_light_secondaryContainer">#CFE9D9</color>
+    <color name="md_theme_light_onSecondaryContainer">#0A1F16</color>
+    <color name="md_theme_light_tertiary">#3D6373</color>
+    <color name="md_theme_light_onTertiary">#FFFFFF</color>
+    <color name="md_theme_light_tertiaryContainer">#C1E8FB</color>
+    <color name="md_theme_light_onTertiaryContainer">#001F2A</color>
+    <color name="md_theme_light_error">#BA1A1A</color>
+    <color name="md_theme_light_onError">#FFFFFF</color>
+    <color name="md_theme_light_errorContainer">#FFDAD6</color>
+    <color name="md_theme_light_onErrorContainer">#410002</color>
+    <color name="md_theme_light_background">#F6FAF6</color>
+    <color name="md_theme_light_surface">#F6FAF6</color>
+    <color name="md_theme_light_onSurface">#171D19</color>
+    <color name="md_theme_light_surfaceVariant">#DCE5DD</color>
+    <color name="md_theme_light_onSurfaceVariant">#404943</color>
+    <color name="md_theme_light_outline">#707972</color>
+    <color name="md_theme_light_outlineVariant">#C0C9C1</color>
+    <color name="md_theme_light_surfaceContainerLowest">#FFFFFF</color>
+    <color name="md_theme_light_surfaceContainerLow">#F0F5F1</color>
+    <color name="md_theme_light_surfaceContainer">#EAEFEB</color>
+    <color name="md_theme_light_surfaceContainerHigh">#E4EAE5</color>
+    <color name="md_theme_light_surfaceContainerHighest">#DFE4DF</color>
+
+    <!-- Material 3 Dark Palette -->
+    <color name="md_theme_dark_primary">#88D6AD</color>
+    <color name="md_theme_dark_onPrimary">#003823</color>
+    <color name="md_theme_dark_primaryContainer">#005235</color>
+    <color name="md_theme_dark_onPrimaryContainer">#A5F3CA</color>
+    <color name="md_theme_dark_secondary">#B3CCBD</color>
+    <color name="md_theme_dark_onSecondary">#1F352A</color>
+    <color name="md_theme_dark_secondaryContainer">#354B40</color>
+    <color name="md_theme_dark_onSecondaryContainer">#CFE9D9</color>
+    <color name="md_theme_dark_tertiary">#A5CCDF</color>
+    <color name="md_theme_dark_onTertiary">#073543</color>
+    <color name="md_theme_dark_tertiaryContainer">#244C5B</color>
+    <color name="md_theme_dark_onTertiaryContainer">#C1E8FB</color>
+    <color name="md_theme_dark_error">#FFB4AB</color>
+    <color name="md_theme_dark_onError">#690005</color>
+    <color name="md_theme_dark_errorContainer">#93000A</color>
+    <color name="md_theme_dark_onErrorContainer">#FFDAD6</color>
+    <color name="md_theme_dark_background">#0F1512</color>
+    <color name="md_theme_dark_surface">#0F1512</color>
+    <color name="md_theme_dark_onSurface">#DFE4DF</color>
+    <color name="md_theme_dark_surfaceVariant">#404943</color>
+    <color name="md_theme_dark_onSurfaceVariant">#C0C9C1</color>
+    <color name="md_theme_dark_outline">#8A938C</color>
+    <color name="md_theme_dark_outlineVariant">#404943</color>
+    <color name="md_theme_dark_surfaceContainerLowest">#0A0F0C</color>
+    <color name="md_theme_dark_surfaceContainerLow">#171D19</color>
+    <color name="md_theme_dark_surfaceContainer">#1B211D</color>
+    <color name="md_theme_dark_surfaceContainerHigh">#262B28</color>
+    <color name="md_theme_dark_surfaceContainerHighest">#303632</color>
+
+    <!-- Semantic Clinical Status Tokens (Light) -->
+    <color name="status_ok_light">#136E46</color>
+    <color name="status_ok_container_light">#D7F3E2</color>
+    <color name="on_status_ok_container_light">#062D1B</color>
+    <color name="status_warn_light">#9A5B00</color>
+    <color name="status_warn_container_light">#FFE9C2</color>
+    <color name="on_status_warn_container_light">#331B00</color>
+    <color name="status_error_light">#B3261E</color>
+    <color name="status_error_container_light">#FFDAD6</color>
+    <color name="on_status_error_container_light">#410002</color>
+    <color name="status_neutral_light">#536059</color>
+    <color name="status_neutral_container_light">#E0E6E2</color>
+    <color name="on_status_neutral_container_light">#1C2420</color>
+
+    <!-- Semantic Clinical Status Tokens (Dark) -->
+    <color name="status_ok_dark">#7FD8A8</color>
+    <color name="status_ok_container_dark">#0D482D</color>
+    <color name="on_status_ok_container_dark">#BCEFD1</color>
+    <color name="status_warn_dark">#FFCC7A</color>
+    <color name="status_warn_container_dark">#4D3200</color>
+    <color name="on_status_warn_container_dark">#FFE0AD</color>
+    <color name="status_error_dark">#FFB4AB</color>
+    <color name="status_error_container_dark">#6E1412</color>
+    <color name="on_status_error_container_dark">#FFDAD6</color>
+    <color name="status_neutral_dark">#A5B2AA</color>
+    <color name="status_neutral_container_dark">#2B332E</color>
+    <color name="on_status_neutral_container_dark">#DCE4DF</color>
+
+    <!-- AMOLED Watch Mirror Tokens -->
+    <color name="watch_surface_light">#111715</color>
+    <color name="watch_border_light">#26352E</color>
+    <color name="watch_surface_dark">#090D0B</color>
+    <color name="watch_border_dark">#2E3E36</color>
+    <color name="watch_on_surface">#F2F7F4</color>
+    <color name="watch_muted">#9FB2A7</color>
+    <color name="watch_reading_normal">#F2F7F4</color>
+    <color name="watch_reading_high">#FFD180</color>
+    <color name="watch_reading_low">#FF8A80</color>
+    <color name="watch_reading_muted">#7D9086</color>
 </resources>

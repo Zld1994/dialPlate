@@ -3,33 +3,94 @@
     <string name="app_name">dialPlate CGM Bridge</string>
     <string name="notification_listener_label">dialPlate CGM Notification Listener</string>
 
-    <!-- Header & Language -->
+    <!-- Header & Accessibility -->
+    <string name="header_brand_title">dialPlate</string>
     <string name="header_title">dialPlate · CGM Watch Face Bridge</string>
     <string name="header_subtitle">100% Local Zero-Cloud: CGM Notification / Broadcast / 127.0.0.1 → Calendar → Watch Face</string>
+    <string name="header_subtitle_compact">100% Local CGM → Calendar → Watch</string>
+    <string name="cd_open_logs">Open notification logs</string>
+    <string name="cd_open_advanced">Open advanced settings</string>
+    <string name="cd_refresh_calendars">Refresh calendars</string>
+    <string name="cd_toggle_checklist">Toggle setup checklist</string>
+    <string name="cd_watch_icon">Watch complication preview</string>
+    <string name="cd_chevron">Open details</string>
     <string name="lang_system">Auto</string>
     <string name="lang_zh">中文</string>
     <string name="lang_en">English</string>
 
-    <!-- Card 1: Live Preview -->
+    <!-- Hero: Watch Mirror & Heartbeat -->
     <string name="card_preview_title">Live Watch Face Preview</string>
-    <string name="switch_bridge_enabled">Enable Bridge</string>
+    <string name="watch_mirror_caption">Watch Complication</string>
+    <string name="watch_span_live">Live · ~%1$dm left</string>
+    <string name="watch_span_live_short">Live</string>
+    <string name="watch_span_hidden">Card hidden</string>
+    <string name="watch_span_waiting">Waiting</string>
+    <string name="watch_span_paused">Paused</string>
+    <string name="switch_bridge_enabled">Bridge</string>
+    <string name="zone_normal">In Range</string>
+    <string name="zone_high">High (&gt;%1$s)</string>
+    <string name="zone_low">Low (&lt;%1$s)</string>
+    <string name="zone_empty">No Reading</string>
+    <string name="delta_missing_hint">First reading or &gt;30m gap (no delta)</string>
+    <string name="sync_health_live">Syncing live</string>
+    <string name="sync_health_card_hidden">Past watch span · Card hidden</string>
+    <string name="sync_health_disconnected">Disconnected · %1$dm ago</string>
+    <string name="sync_health_paused">Bridge paused</string>
+    <string name="sync_health_stopped">Service stopped</string>
+    <string name="sync_health_setup">Setup incomplete</string>
+    <string name="sync_health_waiting">Waiting for CGM data</string>
+    <string name="heartbeat_line">Heartbeat: %1$s · %2$s (%3$s)</string>
+    <string name="heartbeat_waiting">Heartbeat: Waiting for notification, broadcast, or 127.0.0.1</string>
+    <string name="age_just_now">just now</string>
+    <string name="age_minutes_ago">%1$dm ago</string>
+    <string name="age_hours_minutes_ago">%1$dh %2$dm ago</string>
+    <string name="badge_service_format">Service: %1$s</string>
+    <string name="badge_ns_format">Local NS: %1$s</string>
+    <string name="btn_restart_service">Restart Service</string>
     <string name="btn_toggle_service">Start / Refresh Background Service</string>
-    <string name="toast_service_started">Background service started / refreshed</string>
-    <string name="status_waiting_input">Waiting for CGM notification / local broadcast / local Nightscout\nService: %1$s · Local NS: %2$s</string>
-    <string name="status_reading_meta">Source: %1$s · Updated: %2$s\nAlert: %3$s · Service: %4$s · Local NS: %5$s</string>
+    <string name="toast_service_started">Background service started</string>
+    <string name="toast_service_restarted">Background service restarted</string>
     <string name="status_calendar_line">Calendar: %1$s</string>
     <string name="status_not_synced_yet">Not synced to calendar yet</string>
     <string name="state_running">Running</string>
     <string name="state_stopped">Stopped</string>
     <string name="state_ns_off">Off</string>
-    <string name="state_ns_listening">127.0.0.1:%1$d listening</string>
+    <string name="state_ns_listening">127.0.0.1:%1$d</string>
     <string name="state_ns_error">Error (%1$s)</string>
     <string name="state_ns_pending">Starting</string>
     <string name="alert_state_sent">Disconnect alert sent</string>
     <string name="alert_state_normal">Normal</string>
 
-    <!-- Card 2: Permissions & Brand Setup -->
-    <string name="card_permissions_title">Permissions &amp; Device Setup Guide</string>
+    <!-- Port Conflict Fault Banner -->
+    <string name="port_conflict_title">Nightscout Port %1$d Conflict</string>
+    <string name="port_conflict_message">Port %1$d is in use (likely Juggluco or xDrip+). Switching to 17590 avoids the conflict and restarts the local receiver.</string>
+    <string name="btn_use_alt_port">Switch to 17590</string>
+    <string name="toast_port_switched">Switched Local Nightscout port to 17590</string>
+
+    <!-- Collapsible Setup Checklist -->
+    <string name="card_permissions_title">Setup Checklist</string>
+    <string name="checklist_title_ready">Setup Ready · %1$d/%2$d</string>
+    <string name="checklist_title_incomplete">Setup Required · %1$d/%2$d</string>
+    <string name="checklist_summary_ready">All required permissions ready · Tap to review or test write</string>
+    <string name="checklist_summary_incomplete">Complete remaining items so readings stay live on your watch</string>
+    <string name="perm_nl_title">Notification Access</string>
+    <string name="perm_nl_sub_ok">Enabled · Listening for CGM notifications</string>
+    <string name="perm_nl_sub_missing">Required for Ottai, Syai, and notification-based CGMs</string>
+    <string name="perm_cal_title">Calendar Read / Write</string>
+    <string name="perm_cal_sub_ok">Granted · Can sync complication events</string>
+    <string name="perm_cal_sub_missing">Required to publish readings to your watch face</string>
+    <string name="perm_post_title">Post Notifications</string>
+    <string name="perm_post_sub_ok">Granted · Keep-alive and disconnect alerts active</string>
+    <string name="perm_post_sub_missing">Needed for disconnect alerts on Android 13+</string>
+    <string name="perm_battery_title">Ignore Battery Optimization</string>
+    <string name="perm_battery_sub_ok">Unrestricted · Protected against system sleep</string>
+    <string name="perm_battery_sub_missing">Recommended to keep background sync uninterrupted</string>
+    <string name="perm_keepalive_title">Keep-Alive &amp; Disconnect Alert Channels</string>
+    <string name="perm_channel_status_format">Keep-alive bar: %1$s · Disconnect alert: %2$s</string>
+    <string name="channel_hidden_state">Hidden</string>
+    <string name="channel_visible_state">Visible</string>
+    <string name="channel_alert_on">Enabled</string>
+    <string name="channel_alert_off">Disabled</string>
     <string name="perm_nl_granted">Notification Access: Granted</string>
     <string name="perm_nl_missing">Notification Access: Required</string>
     <string name="perm_calendar_granted">Calendar Read/Write: Granted</string>
@@ -40,16 +101,27 @@
     <string name="perm_battery_missing">Ignore Battery Optimization: Recommended</string>
     <string name="perm_keepalive_hide_label">Persistent Notification: Optional hide (keeps disconnect alert)</string>
     <string name="btn_grant">Grant</string>
+    <string name="btn_done">Done</string>
     <string name="btn_settings">Settings</string>
     <string name="btn_hide_keepalive">Hide</string>
+    <string name="btn_manage_channel">Channels</string>
+    <string name="btn_hide_keepalive_channel">Hide Keep-Alive Channel</string>
+    <string name="checklist_oem_hint">Detected: %1$s %2$s (%3$s)</string>
+    <string name="btn_oem_shortcut">OEM Keep-Alive</string>
+    <string name="btn_test_write">Test Write 6.4→ +0.2</string>
+    <string name="btn_test_write_short">Test Write</string>
+    <string name="checklist_test_hint">Verify your watch complication immediately with sample reading 6.4→ +0.2.</string>
     <string name="toast_nl_settings_error">Please enable Notification Access in system settings</string>
     <string name="toast_no_post_perm_needed">Extra notification permission is not required on this Android version</string>
     <string name="toast_keepalive_settings_fallback">Opened app notification settings; disable only \"Silent Keep-Alive\"</string>
 
+    <!-- Brand Guide Sheet -->
+    <string name="sheet_brand_guide_title">Phone Background &amp; Watch Guide</string>
     <string name="section_brand_guide_title">Phone-Specific Background &amp; Watch Guide</string>
     <string name="detected_device_label">Detected device: %1$s %2$s (%3$s)</string>
     <string name="label_select_brand_guide">View setup guide for brand / OS</string>
-    <string name="btn_open_brand_settings">Open Phone Background / App Settings</string>
+    <string name="btn_open_brand_settings">Open Phone Background Settings</string>
+    <string name="brand_channel_status_title">Notification Channel Status</string>
     <string name="toast_brand_settings_fallback">OEM screen unavailable; opened App Info settings instead</string>
 
     <!-- Brand Names -->
@@ -64,29 +136,61 @@
     <string name="brand_name_cross_platform">iPhone (iOS) &amp; HarmonyOS NEXT (5/6) Notes</string>
 
     <!-- Brand Guides -->
-    <string name="brand_guide_xiaomi">1. Battery &amp; Auto-start: Set Ottai Health, Huawei Health, and dialPlate to \"No restrictions\" battery saver, enable Autostart, and lock all three in Recents.\n2. Hide Persistent Bar: Tap \"Hide\" above and turn off only \"Silent Keep-Alive\" (keep \"Disconnect Alert\" enabled).\n3. Huawei Health: Enable Calendar Sync for your watch and keep Ottai notifications enabled on the CGM app.</string>
-    <string name="brand_guide_huawei">1. HarmonyOS 4.x / EMUI Compatibility: Android APKs run natively on HarmonyOS 4.x and earlier.\n2. App Launch: Go to Settings → Apps → App launch → disable \"Manage automatically\" for Ottai Health, Huawei Health, and dialPlate, and enable Auto-launch, Secondary launch, and Run in background.\n3. Battery: Settings → Battery → App launch / Battery optimization → Allow dialPlate and Huawei Health.\n4. Hide Persistent Bar: Tap \"Hide\" above to turn off \"Silent Keep-Alive\" only.</string>
-    <string name="brand_guide_honor">1. MagicOS Launch Management: Settings → Apps → App launch → switch Ottai Health, Huawei Health, and dialPlate to Manual, enabling Auto-launch, Secondary launch, and Run in background.\n2. Recents Lock: Swipe down on each app card in Recents to lock it.\n3. Hide Persistent Bar: Tap \"Hide\" above and disable only \"Silent Keep-Alive\".</string>
-    <string name="brand_guide_oppo">1. ColorOS / OxygenOS / Realme UI: App Info → Battery usage → enable \"Allow background activity\" and \"Allow auto-launch\" for Ottai Health, Huawei Health, and dialPlate.\n2. High-Performance Lock: Lock all three apps in the Recents view (⋯ → Lock).\n3. Hide Persistent Bar: Tap \"Hide\" above and turn off only the \"Silent Keep-Alive\" channel.</string>
-    <string name="brand_guide_vivo">1. OriginOS / Funtouch OS: i Manager (or Settings → Apps → Special app access) → allow Autostart and High background power consumption for Ottai Health, Huawei Health, and dialPlate.\n2. Recents Lock: Pull down app cards in Recents to keep them locked.\n3. Hide Persistent Bar: Tap \"Hide\" above and toggle off \"Silent Keep-Alive\" only.</string>
-    <string name="brand_guide_samsung">1. One UI Battery: App Info → Battery → select \"Unrestricted\" for Ottai Health, Huawei Health, and dialPlate.\n2. Sleeping Apps: Settings → Battery → Background usage limits → add those three apps to \"Never auto sleeping apps\".\n3. Hide Persistent Bar: Tap \"Hide\" above and toggle off only \"Silent Keep-Alive\".</string>
-    <string name="brand_guide_meizu">1. Flyme Background: Phone Manager (Security) → App Management → Permissions → enable \"Keep running in background\" and \"Autostart\" for Ottai Health, Huawei Health, and dialPlate.\n2. Recents Lock: Lock apps in Recents so memory cleanup does not stop calendar sync.\n3. Hide Persistent Bar: Tap \"Hide\" above to turn off \"Silent Keep-Alive\" only.</string>
-    <string name="brand_guide_google_aosp">1. App Battery Usage: App Info → App battery usage → choose \"Unrestricted\" for Ottai Health, Huawei Health, and dialPlate.\n2. Watch Sync: Keep Huawei Health running with Calendar permission granted and Calendar Sync enabled for your watch.\n3. Hide Persistent Bar: Tap \"Hide\" above and turn off only the \"Silent Keep-Alive\" notification channel.</string>
+    <string name="brand_guide_xiaomi">1. Battery &amp; Auto-start: Set Ottai Health, Huawei Health, and dialPlate to \"No restrictions\" battery saver, enable Autostart, and lock all three in Recents.\n2. Hide Persistent Bar: Tap \"Hide Keep-Alive Channel\" below and turn off only \"Silent Keep-Alive\" (keep \"CGM Disconnect Alert\" enabled).\n3. Huawei Health: Enable Calendar Sync for your watch and keep Ottai notifications enabled on the CGM app.</string>
+    <string name="brand_guide_huawei">1. HarmonyOS 4.x / EMUI Compatibility: Android APKs run natively on HarmonyOS 4.x and earlier.\n2. App Launch: Go to Settings → Apps → App launch → disable \"Manage automatically\" for Ottai Health, Huawei Health, and dialPlate, and enable Auto-launch, Secondary launch, and Run in background.\n3. Battery: Settings → Battery → App launch / Battery optimization → Allow dialPlate and Huawei Health.\n4. Hide Persistent Bar: Tap \"Hide Keep-Alive Channel\" below to turn off \"Silent Keep-Alive\" only.</string>
+    <string name="brand_guide_honor">1. MagicOS Launch Management: Settings → Apps → App launch → switch Ottai Health, Huawei Health, and dialPlate to Manual, enabling Auto-launch, Secondary launch, and Run in background.\n2. Recents Lock: Swipe down on each app card in Recents to lock it.\n3. Hide Persistent Bar: Tap \"Hide Keep-Alive Channel\" below and disable only \"Silent Keep-Alive\".</string>
+    <string name="brand_guide_oppo">1. ColorOS / OxygenOS / Realme UI: App Info → Battery usage → enable \"Allow background activity\" and \"Allow auto-launch\" for Ottai Health, Huawei Health, and dialPlate.\n2. High-Performance Lock: Lock all three apps in the Recents view (⋯ → Lock).\n3. Hide Persistent Bar: Tap \"Hide Keep-Alive Channel\" below and turn off only the \"Silent Keep-Alive\" channel.</string>
+    <string name="brand_guide_vivo">1. OriginOS / Funtouch OS: i Manager (or Settings → Apps → Special app access) → allow Autostart and High background power consumption for Ottai Health, Huawei Health, and dialPlate.\n2. Recents Lock: Pull down app cards in Recents to keep them locked.\n3. Hide Persistent Bar: Tap \"Hide Keep-Alive Channel\" below and toggle off \"Silent Keep-Alive\" only.</string>
+    <string name="brand_guide_samsung">1. One UI Battery: App Info → Battery → select \"Unrestricted\" for Ottai Health, Huawei Health, and dialPlate.\n2. Sleeping Apps: Settings → Battery → Background usage limits → add those three apps to \"Never auto sleeping apps\".\n3. Hide Persistent Bar: Tap \"Hide Keep-Alive Channel\" below and toggle off only \"Silent Keep-Alive\".</string>
+    <string name="brand_guide_meizu">1. Flyme Background: Phone Manager (Security) → App Management → Permissions → enable \"Keep running in background\" and \"Autostart\" for Ottai Health, Huawei Health, and dialPlate.\n2. Recents Lock: Lock apps in Recents so memory cleanup does not stop calendar sync.\n3. Hide Persistent Bar: Tap \"Hide Keep-Alive Channel\" below to turn off \"Silent Keep-Alive\" only.</string>
+    <string name="brand_guide_google_aosp">1. App Battery Usage: App Info → App battery usage → choose \"Unrestricted\" for Ottai Health, Huawei Health, and dialPlate.\n2. Watch Sync: Keep Huawei Health running with Calendar permission granted and Calendar Sync enabled for your watch.\n3. Hide Persistent Bar: Tap \"Hide Keep-Alive Channel\" below and turn off only the \"Silent Keep-Alive\" notification channel.</string>
     <string name="brand_guide_cross_platform">• iPhone (iOS) &amp; HarmonyOS NEXT (5/6): Due to strict OS sandboxes, third-party apps cannot read other apps\' notifications on-device. Use Ottai\'s built-in \"Remote Cloud Monitor (Nightscout)\" relay to push readings to a minimal Nightscout/Cloudflare endpoint, then sync into system calendar (e.g., iOS Shortcuts/Sugarmate EventKit or a signed HarmonyOS NEXT CalendarKit app).</string>
 
-    <!-- Card 3: Calendar Sync & Test -->
+    <!-- Daily Controls: Presets & Calendar -->
+    <string name="section_cgm_source">CGM Data Source</string>
+    <string name="preset_short_ottai">Ottai 5m</string>
+    <string name="preset_short_juggluco">Juggluco 1m</string>
+    <string name="preset_short_xdrip">xDrip+ 5m</string>
+    <string name="preset_short_syai">Syai 5m</string>
+    <string name="preset_short_aidex_x">AiDEX X 1m</string>
+    <string name="preset_short_yuwell">Yuwell 3m</string>
+    <string name="preset_short_sinocare">Sinocare 3m</string>
+    <string name="preset_short_medtrum">Medtrum 2m</string>
+    <string name="preset_short_custom">Custom</string>
+    <string name="preset_chip_more_default">Other / NS ▾</string>
+    <string name="preset_chip_more_selected">%1$s ▾</string>
+    <string name="tier_badge_format">Tier %1$s</string>
+    <string name="tier_custom">Custom</string>
+    <string name="sheet_more_presets_title">Choose CGM Source Preset</string>
+    <string name="sheet_more_presets_subtitle">Selecting a preset updates watch span, disconnect alert, and package filters automatically.</string>
+    <string name="preset_sheet_item_subtitle">Cadence %1$dm · Span %2$dm · Alert %3$dm</string>
+    <string name="preset_sheet_custom_subtitle">Opens Advanced Settings for manual thresholds, span, and packages</string>
+    <string name="toast_preset_applied">Applied preset: %1$s</string>
+
+    <string name="section_target_calendar">Target Watch Calendar</string>
     <string name="card_calendar_title">Calendar Target &amp; Quick Test</string>
     <string name="label_target_calendar">Target calendar</string>
     <string name="btn_refresh">Refresh</string>
     <string name="btn_create_sub_calendar">Create / Switch to Local \"Glucose Monitor\" Calendar</string>
+    <string name="btn_create_sub_calendar_short">Local \"Glucose Monitor\"</string>
+    <string name="btn_clear_event">Clear Glucose Event</string>
+    <string name="btn_clear_event_short">Clear Event</string>
+    <string name="dialog_clear_event_title">Clear Active Watch Event?</string>
+    <string name="dialog_clear_event_message">This deletes the current glucose calendar event synced by dialPlate. Your watch complication will remain blank until the next reading arrives.</string>
+    <string name="dialog_clear_event_confirm">Clear Event</string>
+    <string name="dialog_cancel">Cancel</string>
     <string name="label_window_mode">Event time window mode</string>
     <string name="window_in_progress">In-progress [Now ~ +Watch Span] (Verified on GT 5 Pro)</string>
     <string name="window_upcoming">Upcoming [+1m ~ +1m+Watch Span]</string>
+    <string name="window_mode_short_in_progress">In-progress</string>
+    <string name="window_mode_short_upcoming">Upcoming</string>
+    <string name="window_mode_caption">In-progress [Now ~ +Span] works on GT 5 Pro; Upcoming shifts +1m ahead.</string>
     <string name="label_update_strategy">Event update strategy</string>
     <string name="strategy_update_in_place">Update same event in place (Recommended)</string>
     <string name="strategy_delete_insert">Delete &amp; recreate event (Helps if watch caches)</string>
-    <string name="btn_test_write">Test Write 6.4→ +0.2</string>
-    <string name="btn_clear_event">Clear Glucose Event</string>
+    <string name="strategy_short_in_place">Update in place</string>
+    <string name="strategy_short_delete_insert">Delete &amp; recreate</string>
+    <string name="strategy_caption">In-place avoids duplicate calendar entries; use recreate if your watch caches stale titles.</string>
     <string name="calendar_perm_needed_item">Please grant Calendar permission first</string>
     <string name="calendar_none_found_item">No writable calendar found</string>
     <string name="calendar_tag_local">Local</string>
@@ -96,7 +200,24 @@
     <string name="toast_sub_calendar_failed">Cannot create local sub-calendar; using system default calendar instead</string>
     <string name="toast_grant_calendar_first">Please grant Calendar Read/Write permission first</string>
 
-    <!-- Card 4: Data Sources & Thresholds -->
+    <!-- Secondary Navigation Rows -->
+    <string name="row_advanced_title">Advanced Settings</string>
+    <string name="row_advanced_summary">Range %1$s–%2$s · Span %3$dm · Alert %4$dm · NS %5$s</string>
+    <string name="row_logs_title">Captured Notification Logs</string>
+    <string name="row_logs_summary_empty">No notifications captured yet</string>
+    <string name="row_logs_summary_count">%1$d captured · Latest %2$s (%3$s)</string>
+    <string name="row_brand_guide_title">Phone Background &amp; OEM Guide</string>
+    <string name="row_brand_guide_summary">Detected: %1$s · Keep-alive tips &amp; channel controls</string>
+
+    <!-- Advanced Settings Bottom Sheet -->
+    <string name="sheet_advanced_title">Advanced Settings</string>
+    <string name="section_thresholds_timing">Alert Thresholds &amp; Timing</string>
+    <string name="section_calendar_behavior">Calendar Sync Behavior</string>
+    <string name="section_notification_rules">Notification Capture &amp; Regex</string>
+    <string name="section_local_nightscout">Local Nightscout Server (127.0.0.1)</string>
+    <string name="ns_port_17580">Port 17580</string>
+    <string name="ns_port_17590">Port 17590</string>
+    <string name="ns_url_preview_format">Endpoint: http://127.0.0.1:%1$d/api/v1/entries</string>
     <string name="card_config_title">CGM Source, Watch Span &amp; Alert Thresholds</string>
     <string name="label_cgm_preset">CGM Sensor / Source Preset</string>
     <string name="cgm_preset_ottai_5m">Ottai M8/M9 · 5 min (Tier A · Verified)</string>
@@ -108,10 +229,10 @@
     <string name="cgm_preset_sinocare_3m">Sinocare iCan i3/i6 · 3 min (Tier D · Needs Local NS)</string>
     <string name="cgm_preset_medtrum_2m">Medtrum EasySense · 2 min (Tier D · Needs Sample)</string>
     <string name="cgm_preset_custom">Custom (Manual settings)</string>
-    <string name="preset_hint_format">Support Tier %1$s · Sensor cadence: %2$d min · Calendar throttle: %3$ds</string>
-    <string name="preset_hint_custom">Custom mode · Edit watch span, disconnect alert &amp; packages freely</string>
-    <string name="preset_hint_broadcast_note">\nNote: Notification sniffing is off; enable Juggluco/xDrip local broadcast or Local Nightscout.</string>
-    <string name="preset_hint_tier_d_note">\nNote: Official app notifications omit live readings; use Local Nightscout or open-source relay.</string>
+    <string name="preset_hint_format">Tier %1$s · Cadence %2$dm · Calendar throttle %3$ds</string>
+    <string name="preset_hint_custom">Custom mode · Manual watch span, disconnect alert &amp; package rules</string>
+    <string name="preset_hint_broadcast_note">\nNotification sniffing is off; enable Juggluco/xDrip local broadcast or Local Nightscout.</string>
+    <string name="preset_hint_tier_d_note">\nOfficial notifications omit live readings; use Local Nightscout or open-source relay.</string>
     <string name="hint_low_threshold">Low (▼)</string>
     <string name="hint_high_threshold">High (▲)</string>
     <string name="hint_calendar_display_minutes">Watch Span (min)</string>
@@ -124,9 +245,6 @@
     <string name="switch_nightscout">Enable local loopback Nightscout (127.0.0.1)</string>
     <string name="hint_ns_port">Port</string>
     <string name="hint_ns_secret">api-secret (optional)</string>
-    <string name="port_conflict_message">Port %1$d is in use (likely Juggluco or xDrip+ local server). Switch to 17590?</string>
-    <string name="btn_use_alt_port">Switch to 17590</string>
-    <string name="toast_port_switched">Switched Local Nightscout port to 17590</string>
     <string name="btn_copy_ns_url">Copy Local NS URL</string>
     <string name="btn_save_config">Save &amp; Apply</string>
     <string name="toast_copied_ns_url">Copied: %1$s</string>
@@ -137,14 +255,26 @@
     <string name="toast_config_saved">Settings saved and applied</string>
     <string name="toast_migrated_v2">Upgraded: Watch span set to 6 min and disconnect threshold preserved</string>
 
-    <!-- Card 5: Debug Logs -->
+    <!-- Notification Logs Bottom Sheet -->
+    <string name="sheet_logs_title">Captured Notification Logs</string>
+    <string name="sheet_logs_subtitle">Latest 20 parsed notifications &amp; RemoteViews captures</string>
     <string name="card_logs_title">Captured Notification Log (Latest 20)</string>
-    <string name="btn_share_logs">Share</string>
+    <string name="btn_share_logs">Share Logs</string>
     <string name="share_logs_title">Share CGM Notification Logs</string>
     <string name="toast_no_logs_to_share">No notification logs to share yet</string>
-    <string name="btn_clear">Clear</string>
+    <string name="btn_clear">Clear Logs</string>
+    <string name="logs_empty_title">No notifications captured yet</string>
+    <string name="logs_empty_body">Once Notification Access is granted and your CGM app posts a notification, raw notification text, RemoteViews extracts, and parse outcomes will appear here.</string>
     <string name="logs_empty">No notifications captured yet. Once Notification Access is granted and your CGM app posts a notification, raw text and parse status will appear here.</string>
     <string name="log_entry_format">[%1$s] %2$s (%3$s)\nTitle: %4$s\nBody: %5$s\nResult: %6$s</string>
+    <string name="log_entry_header_format">%1$s · %2$s (%3$s)</string>
+    <string name="log_entry_title_line">Title: %1$s</string>
+    <string name="log_entry_body_line">Body: %1$s</string>
+    <string name="log_entry_outcome_line">Result: %1$s</string>
+    <string name="dialog_clear_logs_title">Clear Captured Logs?</string>
+    <string name="dialog_clear_logs_message">This permanently deletes all 20 stored notification capture entries. Active glucose readings and calendar sync are unaffected.</string>
+    <string name="dialog_clear_logs_confirm">Clear Logs</string>
+    <string name="toast_logs_cleared">Notification logs cleared</string>
 
     <!-- Sources & Outcomes -->
     <string name="source_notification">CGM Notification</string>

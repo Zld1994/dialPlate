@@ -64,6 +64,22 @@ object BridgeNotifications {
         ) == PackageManager.PERMISSION_GRANTED
     }
 
+    /** Returns true if the silent keep-alive channel exists and is disabled by the user. */
+    fun isKeepAliveChannelHidden(context: Context): Boolean {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        val channel = manager.getNotificationChannel(CHANNEL_KEEPALIVE) ?: return false
+        return channel.importance == NotificationManager.IMPORTANCE_NONE
+    }
+
+    /** Returns true when disconnect alerts can be delivered by both app and channel settings. */
+    fun isDisconnectChannelEnabled(context: Context): Boolean {
+        if (!hasPostNotificationPermission(context)) return false
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        val channel = manager.getNotificationChannel(CHANNEL_DISCONNECT)
+        return channel == null || channel.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
     fun buildKeepAliveNotification(
         context: Context,
         reading: ProcessedReading?,

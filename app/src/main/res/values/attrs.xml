@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="dpColorStatusOk" format="color" />
+    <attr name="dpColorStatusOkContainer" format="color" />
+    <attr name="dpColorOnStatusOkContainer" format="color" />
+
+    <attr name="dpColorStatusWarn" format="color" />
+    <attr name="dpColorStatusWarnContainer" format="color" />
+    <attr name="dpColorOnStatusWarnContainer" format="color" />
+
+    <attr name="dpColorStatusError" format="color" />
+    <attr name="dpColorStatusErrorContainer" format="color" />
+    <attr name="dpColorOnStatusErrorContainer" format="color" />
+
+    <attr name="dpColorStatusNeutral" format="color" />
+    <attr name="dpColorStatusNeutralContainer" format="color" />
+    <attr name="dpColorOnStatusNeutralContainer" format="color" />
+
+    <attr name="dpColorWatchSurface" format="color" />
+    <attr name="dpColorWatchOnSurface" format="color" />
+    <attr name="dpColorWatchMuted" format="color" />
+    <attr name="dpColorWatchBorder" format="color" />
+
+    <attr name="dpColorWatchReadingNormal" format="color" />
+    <attr name="dpColorWatchReadingHigh" format="color" />
+    <attr name="dpColorWatchReadingLow" format="color" />
+    <attr name="dpColorWatchReadingMuted" format="color" />
+</resources>

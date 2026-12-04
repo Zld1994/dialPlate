@@ -1,8 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.DialPlate" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/brand_primary</item>
-        <item name="colorOnPrimary">@color/brand_on_primary</item>
-        <item name="android:colorBackground">@color/brand_surface</item>
+        <item name="colorPrimary">@color/md_theme_light_primary</item>
+        <item name="colorOnPrimary">@color/md_theme_light_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/md_theme_light_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/md_theme_light_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/md_theme_light_secondary</item>
+        <item name="colorOnSecondary">@color/md_theme_light_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/md_theme_light_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/md_theme_light_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/md_theme_light_tertiary</item>
+        <item name="colorOnTertiary">@color/md_theme_light_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/md_theme_light_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/md_theme_light_onTertiaryContainer</item>
+        <item name="colorError">@color/md_theme_light_error</item>
+        <item name="colorOnError">@color/md_theme_light_onError</item>
+        <item name="colorErrorContainer">@color/md_theme_light_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/md_theme_light_onErrorContainer</item>
+
+        <item name="android:colorBackground">@color/md_theme_light_background</item>
+        <item name="colorSurface">@color/md_theme_light_surface</item>
+        <item name="colorOnSurface">@color/md_theme_light_onSurface</item>
+        <item name="colorSurfaceVariant">@color/md_theme_light_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_light_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_light_outline</item>
+        <item name="colorOutlineVariant">@color/md_theme_light_outlineVariant</item>
+        <item name="colorSurfaceContainerLowest">@color/md_theme_light_surfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/md_theme_light_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/md_theme_light_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/md_theme_light_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/md_theme_light_surfaceContainerHighest</item>
+
+        <item name="dpColorStatusOk">@color/status_ok_light</item>
+        <item name="dpColorStatusOkContainer">@color/status_ok_container_light</item>
+        <item name="dpColorOnStatusOkContainer">@color/on_status_ok_container_light</item>
+        <item name="dpColorStatusWarn">@color/status_warn_light</item>
+        <item name="dpColorStatusWarnContainer">@color/status_warn_container_light</item>
+        <item name="dpColorOnStatusWarnContainer">@color/on_status_warn_container_light</item>
+        <item name="dpColorStatusError">@color/status_error_light</item>
+        <item name="dpColorStatusErrorContainer">@color/status_error_container_light</item>
+        <item name="dpColorOnStatusErrorContainer">@color/on_status_error_container_light</item>
+        <item name="dpColorStatusNeutral">@color/status_neutral_light</item>
+        <item name="dpColorStatusNeutralContainer">@color/status_neutral_container_light</item>
+        <item name="dpColorOnStatusNeutralContainer">@color/on_status_neutral_container_light</item>
+
+        <item name="dpColorWatchSurface">@color/watch_surface_light</item>
+        <item name="dpColorWatchOnSurface">@color/watch_on_surface</item>
+        <item name="dpColorWatchMuted">@color/watch_muted</item>
+        <item name="dpColorWatchBorder">@color/watch_border_light</item>
+        <item name="dpColorWatchReadingNormal">@color/watch_reading_normal</item>
+        <item name="dpColorWatchReadingHigh">@color/watch_reading_high</item>
+        <item name="dpColorWatchReadingLow">@color/watch_reading_low</item>
+        <item name="dpColorWatchReadingMuted">@color/watch_reading_muted</item>
+
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.DialPlate.BottomSheetDialog</item>
+    </style>
+
+    <style name="ThemeOverlay.DialPlate.BottomSheetDialog" parent="ThemeOverlay.Material3.DayNight.BottomSheetDialog">
+        <item name="enableEdgeToEdge">true</item>
     </style>
 </resources>
