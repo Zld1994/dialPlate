@@ -186,16 +186,18 @@ object CalendarSyncManager {
         }
 
         val now = System.currentTimeMillis()
-        val ttlMs = prefs.ttlMinutes.coerceIn(5, 60) * 60_000L
-        val (dtStart, dtEnd) = when (prefs.windowMode) {
+        val displayMinutes = prefs.calendarDisplayMinutes.coerceIn(2, 60)
+        val displayMs = displayMinutes * 60_000L
+        val effectiveMode = if (displayMinutes <= 6) CalendarWindowMode.IN_PROGRESS else prefs.windowMode
+        val (dtStart, dtEnd) = when (effectiveMode) {
             CalendarWindowMode.IN_PROGRESS -> {
                 val start = minOf(reading.timestampMs, now)
-                val end = maxOf(start + ttlMs, now + 60_000L)
+                val end = maxOf(start + displayMs, now + 60_000L)
                 start to end
             }
             CalendarWindowMode.UPCOMING -> {
                 val start = now + 60_000L
-                val end = start + ttlMs
+                val end = start + displayMs
                 start to end
             }
         }
@@ -226,6 +228,7 @@ object CalendarSyncManager {
 
             if (updatedRows > 0) {
                 val msg = loc.getString(R.string.cal_status_updated, targetCal.displayName, reading.formattedTitle)
+                prefs.lastEventEndMs = dtEnd
                 prefs.lastCalendarSyncStatus = msg
                 prefs.lastCalendarSyncTimeMs = now
                 return CalendarSyncResult(true, msg, existingId, targetCal.id)
@@ -245,6 +248,7 @@ object CalendarSyncManager {
             val newId = ContentUris.parseId(insertedUri)
             prefs.lastEventId = newId
             prefs.lastEventCalendarId = targetCal.id
+            prefs.lastEventEndMs = dtEnd
             val msg = loc.getString(R.string.cal_status_inserted, targetCal.displayName, reading.formattedTitle)
             prefs.lastCalendarSyncStatus = msg
             prefs.lastCalendarSyncTimeMs = now
@@ -274,6 +278,7 @@ object CalendarSyncManager {
         }.getOrDefault(0)
         prefs.lastEventId = -1L
         prefs.lastEventCalendarId = -1L
+        prefs.lastEventEndMs = 0L
         val msg = if (deleted > 0) {
             loc.getString(R.string.cal_clear_deleted)
         } else {

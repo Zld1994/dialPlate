@@ -80,8 +80,8 @@
     <string name="btn_refresh">刷新</string>
     <string name="btn_create_sub_calendar">创建/切换到独立「血糖监测」本地子日历</string>
     <string name="label_window_mode">日程时间窗口模式</string>
-    <string name="window_in_progress">进行中 [当前 ~ +TTL]（GT 5 Pro 已验证）</string>
-    <string name="window_upcoming">即将开始 [+1分 ~ +1分+TTL]</string>
+    <string name="window_in_progress">进行中 [当前 ~ +显示跨度]（GT 5 Pro 已验证）</string>
+    <string name="window_upcoming">即将开始 [+1分 ~ +1分+显示跨度]</string>
     <string name="label_update_strategy">事件更新方式</string>
     <string name="strategy_update_in_place">原地覆盖更新同一条事件（推荐）</string>
     <string name="strategy_delete_insert">删旧建新（适合排查缓存不刷新）</string>
@@ -97,33 +97,59 @@
     <string name="toast_grant_calendar_first">请先授予系统日历读写权限</string>
 
     <!-- Card 4: Data Sources & Thresholds -->
-    <string name="card_config_title">数据源与告警阈值配置</string>
+    <string name="card_config_title">CGM 品牌预设、显示跨度与告警配置</string>
+    <string name="label_cgm_preset">CGM 传感器 / 数据源预设</string>
+    <string name="cgm_preset_ottai_5m">欧态 M8/M9 · 5 分钟（Tier A · 已验证）</string>
+    <string name="cgm_preset_juggluco_1m">Juggluco 中转 · 1 分钟（雅培 Libre / 硅基 GS1·GS3 / G7）</string>
+    <string name="cgm_preset_xdrip_5m">xDrip+ / AAPS · 5 分钟（Dexcom / 多品牌本地广播）</string>
+    <string name="cgm_preset_syai_5m">Syai X1 / 欧态国际版 · 5 分钟（Tier B · 实验性）</string>
+    <string name="cgm_preset_aidex_x_1m">微泰动泰 AiDEX X / LinX · 1 分钟（Tier B · 实验性）</string>
+    <string name="cgm_preset_yuwell_3m">鱼跃安耐糖 · 3 分钟（Tier D · 建议走本地 NS）</string>
+    <string name="cgm_preset_sinocare_3m">三诺爱看 i3/i6 · 3 分钟（Tier D · 建议走本地 NS）</string>
+    <string name="cgm_preset_medtrum_2m">美奇 EasySense · 2 分钟（Tier D · 待通知样本）</string>
+    <string name="cgm_preset_custom">自定义（手动配置参数）</string>
+    <string name="preset_hint_format">支持层级 Tier %1$s · 采样节奏：每 %2$d 分钟 · 日历写入节流：%3$d 秒</string>
+    <string name="preset_hint_custom">自定义模式 · 可自由调整日历跨度、断联阈值与监听包名</string>
+    <string name="preset_hint_broadcast_note">\n说明：该预设已关闭通知栏抓取，请在 Juggluco/xDrip+ 开启本地广播或使用本地 Nightscout。</string>
+    <string name="preset_hint_tier_d_note">\n提示：该品牌官方通知栏通常不含实时数值，建议使用本地 Nightscout 接收或开源中转。</string>
     <string name="hint_low_threshold">偏低阈值(▼)</string>
     <string name="hint_high_threshold">偏高阈值(▲)</string>
-    <string name="hint_ttl_minutes">过期(分钟)</string>
-    <string name="switch_stale_alert">超时未更新时补发一次断联震动提醒</string>
-    <string name="hint_target_packages">监听通知包名（逗号分隔，默认 com.ottai.tag）</string>
+    <string name="hint_calendar_display_minutes">表盘显示跨度(分)</string>
+    <string name="hint_disconnect_alert_minutes">断联提醒阈值(分)</string>
+    <string name="helper_split_ttl">建议：显示跨度 ≥ 采样周期 + 1 分钟（防同步抖动闪空）；断联阈值 ≈ 采样周期 × 3。</string>
+    <string name="warning_display_le_cadence">提示：当前日历跨度（%1$d 分钟）≤ 采样周期（%2$d 分钟），每次同步间隙表盘可能会短暂闪空！</string>
+    <string name="switch_stale_alert">超时未收到新数据时补发一次断联震动提醒</string>
+    <string name="hint_target_packages">监听通知包名（支持前缀 *，如 com.ottai.*；留空仅走广播）</string>
     <string name="hint_custom_regex">可选：自定义数值正则（第1捕获组，留空使用内置匹配）</string>
     <string name="switch_nightscout">启用本地回环 Nightscout (127.0.0.1)</string>
     <string name="hint_ns_port">端口</string>
     <string name="hint_ns_secret">api-secret（可留空）</string>
+    <string name="port_conflict_message">本地端口 %1$d 已被占用（可能与 Juggluco / xDrip+ 冲突），建议一键改用 17590</string>
+    <string name="btn_use_alt_port">改用 17590</string>
+    <string name="toast_port_switched">已将本地 Nightscout 端口切换为 17590</string>
     <string name="btn_copy_ns_url">复制本地 NS 地址</string>
     <string name="btn_save_config">保存配置并应用</string>
     <string name="toast_copied_ns_url">已复制：%1$s</string>
     <string name="toast_invalid_thresholds">请填写有效的高低血糖阈值（偏低需小于偏高）</string>
-    <string name="toast_invalid_ttl">过期时间请设置在 5 ~ 60 分钟之间</string>
+    <string name="toast_invalid_display_minutes">表盘显示跨度请设置在 2 ~ 60 分钟之间</string>
+    <string name="toast_invalid_alert_minutes">断联提醒阈值请设置在 5 ~ 180 分钟之间</string>
     <string name="toast_invalid_port">Nightscout 端口请设置在 1024 ~ 65535 之间</string>
     <string name="toast_config_saved">配置已保存并应用</string>
+    <string name="toast_migrated_v2">已自动升级：表盘跨度已设为 6 分钟（防闪空），断联提醒阈值已单独保留</string>
 
     <!-- Card 5: Debug Logs -->
-    <string name="card_logs_title">欧态通知抓包调试日志（最近 20 条）</string>
+    <string name="card_logs_title">通知抓包调试日志（最近 20 条）</string>
+    <string name="btn_share_logs">分享</string>
+    <string name="share_logs_title">分享捕获到的 CGM 通知日志</string>
+    <string name="toast_no_logs_to_share">暂无可分享的通知日志</string>
     <string name="btn_clear">清空</string>
     <string name="logs_empty">暂无捕获记录。授予「通知使用权」且血糖 App 有常驻通知后，将在此显示原始文案与解析结果。</string>
     <string name="log_entry_format">[%1$s] %2$s (%3$s)\n标题: %4$s\n正文: %5$s\n结果: %6$s</string>
 
     <!-- Sources & Outcomes -->
-    <string name="source_notification">欧态通知栏</string>
-    <string name="source_local_broadcast">本地广播</string>
+    <string name="source_notification">CGM 通知栏</string>
+    <string name="source_local_broadcast">xDrip 本地广播</string>
+    <string name="source_juggluco_broadcast">Juggluco 广播</string>
     <string name="source_local_nightscout">本地 Nightscout</string>
     <string name="source_manual_test">手动测试</string>
 
@@ -131,6 +157,7 @@
     <string name="outcome_synced">已同步: %1$s</string>
     <string name="outcome_duplicate">重复读数已跳过</string>
     <string name="outcome_paused">桥接已暂停</string>
+    <string name="outcome_throttled">写入节流已跳过 (%1$s)</string>
     <string name="outcome_calendar_failed">日历写入失败</string>
     <string name="log_custom_view_only">(无纯文本，仅有自定义视图)</string>
 
@@ -138,7 +165,7 @@
     <string name="channel_keepalive_name">后台保活状态（静默）</string>
     <string name="channel_keepalive_desc">用于保持血糖同步与本地接收服务后台运行，不会触发手表震动</string>
     <string name="channel_disconnect_name">血糖数据断联提醒</string>
-    <string name="channel_disconnect_desc">当连续超过设定时间未抓到新血糖数据时发送一次断联提醒</string>
+    <string name="channel_disconnect_desc">当连续超过断联阈值未收到新血糖数据时发送一次断联提醒</string>
     <string name="notif_keepalive_title_reading">表盘血糖：%1$s</string>
     <string name="notif_keepalive_title_idle">dialPlate 血糖桥接运行中</string>
     <string name="notif_keepalive_ns_on">NS:%1$d</string>

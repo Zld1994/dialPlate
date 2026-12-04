@@ -80,8 +80,8 @@
     <string name="btn_refresh">Refresh</string>
     <string name="btn_create_sub_calendar">Create / Switch to Local \"Glucose Monitor\" Calendar</string>
     <string name="label_window_mode">Event time window mode</string>
-    <string name="window_in_progress">In-progress [Now ~ +TTL] (Verified on GT 5 Pro)</string>
-    <string name="window_upcoming">Upcoming [+1m ~ +1m+TTL]</string>
+    <string name="window_in_progress">In-progress [Now ~ +Watch Span] (Verified on GT 5 Pro)</string>
+    <string name="window_upcoming">Upcoming [+1m ~ +1m+Watch Span]</string>
     <string name="label_update_strategy">Event update strategy</string>
     <string name="strategy_update_in_place">Update same event in place (Recommended)</string>
     <string name="strategy_delete_insert">Delete &amp; recreate event (Helps if watch caches)</string>
@@ -97,26 +97,51 @@
     <string name="toast_grant_calendar_first">Please grant Calendar Read/Write permission first</string>
 
     <!-- Card 4: Data Sources & Thresholds -->
-    <string name="card_config_title">Data Sources &amp; Alert Thresholds</string>
+    <string name="card_config_title">CGM Source, Watch Span &amp; Alert Thresholds</string>
+    <string name="label_cgm_preset">CGM Sensor / Source Preset</string>
+    <string name="cgm_preset_ottai_5m">Ottai M8/M9 · 5 min (Tier A · Verified)</string>
+    <string name="cgm_preset_juggluco_1m">Juggluco · 1 min (Libre / Sibionics GS1·GS3 / G7 / ONE+)</string>
+    <string name="cgm_preset_xdrip_5m">xDrip+ / AAPS · 5 min (Dexcom / Multi-CGM Broadcast)</string>
+    <string name="cgm_preset_syai_5m">Syai X1 / Ottai Global · 5 min (Tier B · Experimental)</string>
+    <string name="cgm_preset_aidex_x_1m">MicroTech AiDEX X / LinX · 1 min (Tier B · Experimental)</string>
+    <string name="cgm_preset_yuwell_3m">Yuwell Anytime · 3 min (Tier D · Needs Local NS)</string>
+    <string name="cgm_preset_sinocare_3m">Sinocare iCan i3/i6 · 3 min (Tier D · Needs Local NS)</string>
+    <string name="cgm_preset_medtrum_2m">Medtrum EasySense · 2 min (Tier D · Needs Sample)</string>
+    <string name="cgm_preset_custom">Custom (Manual settings)</string>
+    <string name="preset_hint_format">Support Tier %1$s · Sensor cadence: %2$d min · Calendar throttle: %3$ds</string>
+    <string name="preset_hint_custom">Custom mode · Edit watch span, disconnect alert &amp; packages freely</string>
+    <string name="preset_hint_broadcast_note">\nNote: Notification sniffing is off; enable Juggluco/xDrip local broadcast or Local Nightscout.</string>
+    <string name="preset_hint_tier_d_note">\nNote: Official app notifications omit live readings; use Local Nightscout or open-source relay.</string>
     <string name="hint_low_threshold">Low (▼)</string>
     <string name="hint_high_threshold">High (▲)</string>
-    <string name="hint_ttl_minutes">TTL (min)</string>
-    <string name="switch_stale_alert">Send one disconnect alert if no reading arrives before TTL</string>
-    <string name="hint_target_packages">Monitored package IDs (comma-separated, default com.ottai.tag)</string>
+    <string name="hint_calendar_display_minutes">Watch Span (min)</string>
+    <string name="hint_disconnect_alert_minutes">Disconnect Alert (min)</string>
+    <string name="helper_split_ttl">Recommended: Watch Span ≥ cadence + 1 min (prevents flicker); Disconnect Alert ≈ cadence × 3.</string>
+    <string name="warning_display_le_cadence">Warning: Watch span (%1$d min) ≤ cadence (%2$d min) — watch card may flicker blank between updates!</string>
+    <string name="switch_stale_alert">Send one disconnect alert if no new data arrives past threshold</string>
+    <string name="hint_target_packages">Monitored package IDs (prefix * supported, e.g. com.ottai.*)</string>
     <string name="hint_custom_regex">Optional custom glucose regex (group 1; blank uses built-in parser)</string>
     <string name="switch_nightscout">Enable local loopback Nightscout (127.0.0.1)</string>
     <string name="hint_ns_port">Port</string>
     <string name="hint_ns_secret">api-secret (optional)</string>
+    <string name="port_conflict_message">Port %1$d is in use (likely Juggluco or xDrip+ local server). Switch to 17590?</string>
+    <string name="btn_use_alt_port">Switch to 17590</string>
+    <string name="toast_port_switched">Switched Local Nightscout port to 17590</string>
     <string name="btn_copy_ns_url">Copy Local NS URL</string>
     <string name="btn_save_config">Save &amp; Apply</string>
     <string name="toast_copied_ns_url">Copied: %1$s</string>
     <string name="toast_invalid_thresholds">Enter valid thresholds (Low must be less than High)</string>
-    <string name="toast_invalid_ttl">TTL must be between 5 and 60 minutes</string>
+    <string name="toast_invalid_display_minutes">Watch span must be between 2 and 60 minutes</string>
+    <string name="toast_invalid_alert_minutes">Disconnect alert threshold must be between 5 and 180 minutes</string>
     <string name="toast_invalid_port">Nightscout port must be between 1024 and 65535</string>
     <string name="toast_config_saved">Settings saved and applied</string>
+    <string name="toast_migrated_v2">Upgraded: Watch span set to 6 min and disconnect threshold preserved</string>
 
     <!-- Card 5: Debug Logs -->
     <string name="card_logs_title">Captured Notification Log (Latest 20)</string>
+    <string name="btn_share_logs">Share</string>
+    <string name="share_logs_title">Share CGM Notification Logs</string>
+    <string name="toast_no_logs_to_share">No notification logs to share yet</string>
     <string name="btn_clear">Clear</string>
     <string name="logs_empty">No notifications captured yet. Once Notification Access is granted and your CGM app posts a notification, raw text and parse status will appear here.</string>
     <string name="log_entry_format">[%1$s] %2$s (%3$s)\nTitle: %4$s\nBody: %5$s\nResult: %6$s</string>
@@ -124,6 +149,7 @@
     <!-- Sources & Outcomes -->
     <string name="source_notification">CGM Notification</string>
     <string name="source_local_broadcast">Local Broadcast</string>
+    <string name="source_juggluco_broadcast">Juggluco Broadcast</string>
     <string name="source_local_nightscout">Local Nightscout</string>
     <string name="source_manual_test">Manual Test</string>
 
@@ -131,6 +157,7 @@
     <string name="outcome_synced">Synced: %1$s</string>
     <string name="outcome_duplicate">Duplicate reading skipped</string>
     <string name="outcome_paused">Bridge paused</string>
+    <string name="outcome_throttled">Throttled (kept %1$s)</string>
     <string name="outcome_calendar_failed">Calendar write failed</string>
     <string name="log_custom_view_only">(No plain text, custom RemoteViews only)</string>
 
@@ -138,7 +165,7 @@
     <string name="channel_keepalive_name">Silent Keep-Alive</string>
     <string name="channel_keepalive_desc">Keeps glucose listener and local receiver alive in the background without vibrating your watch</string>
     <string name="channel_disconnect_name">CGM Disconnect Alert</string>
-    <string name="channel_disconnect_desc">Sends one high-priority alert when no new reading arrives within the TTL window</string>
+    <string name="channel_disconnect_desc">Sends one high-priority alert when no new reading arrives past the disconnect threshold</string>
     <string name="notif_keepalive_title_reading">Watch Glucose: %1$s</string>
     <string name="notif_keepalive_title_idle">dialPlate Bridge Active</string>
     <string name="notif_keepalive_ns_on">NS:%1$d</string>

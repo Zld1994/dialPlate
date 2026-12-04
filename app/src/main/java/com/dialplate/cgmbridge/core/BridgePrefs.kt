@@ -14,9 +14,13 @@ class BridgePrefs(context: Context) {
         get() = prefs.getBoolean(KEY_BRIDGE_ENABLED, true)
         set(value) = prefs.edit().putBoolean(KEY_BRIDGE_ENABLED, value).apply()
 
+    var cgmProfileId: String
+        get() = prefs.getString(KEY_CGM_PROFILE, CgmPreset.OTTAI_5M.id) ?: CgmPreset.OTTAI_5M.id
+        set(value) = prefs.edit().putString(KEY_CGM_PROFILE, value).apply()
+
     var targetPackages: String
         get() = prefs.getString(KEY_TARGET_PACKAGES, DEFAULT_TARGET_PACKAGES) ?: DEFAULT_TARGET_PACKAGES
-        set(value) = prefs.edit().putString(KEY_TARGET_PACKAGES, value.trim().ifEmpty { DEFAULT_TARGET_PACKAGES }).apply()
+        set(value) = prefs.edit().putString(KEY_TARGET_PACKAGES, value.trim()).apply()
 
     var customRegex: String
         get() = prefs.getString(KEY_CUSTOM_REGEX, "") ?: ""
@@ -30,9 +34,17 @@ class BridgePrefs(context: Context) {
         get() = prefs.getFloat(KEY_HIGH_THRESHOLD, DEFAULT_HIGH_THRESHOLD)
         set(value) = prefs.edit().putFloat(KEY_HIGH_THRESHOLD, value).apply()
 
-    var ttlMinutes: Int
-        get() = prefs.getInt(KEY_TTL_MINUTES, DEFAULT_TTL_MINUTES)
-        set(value) = prefs.edit().putInt(KEY_TTL_MINUTES, value.coerceIn(5, 60)).apply()
+    var calendarDisplayMinutes: Int
+        get() = prefs.getInt(KEY_CAL_DISPLAY_MINUTES, DEFAULT_CAL_DISPLAY_MINUTES).coerceIn(2, 60)
+        set(value) = prefs.edit().putInt(KEY_CAL_DISPLAY_MINUTES, value.coerceIn(2, 60)).apply()
+
+    var disconnectAlertMinutes: Int
+        get() = prefs.getInt(KEY_DISCONNECT_ALERT_MINUTES, DEFAULT_DISCONNECT_ALERT_MINUTES).coerceIn(5, 180)
+        set(value) = prefs.edit().putInt(KEY_DISCONNECT_ALERT_MINUTES, value.coerceIn(5, 180)).apply()
+
+    var minWriteIntervalSec: Int
+        get() = prefs.getInt(KEY_MIN_WRITE_INTERVAL_SEC, DEFAULT_MIN_WRITE_INTERVAL_SEC).coerceIn(0, 600)
+        set(value) = prefs.edit().putInt(KEY_MIN_WRITE_INTERVAL_SEC, value.coerceIn(0, 600)).apply()
 
     var staleAlertEnabled: Boolean
         get() = prefs.getBoolean(KEY_STALE_ALERT_ENABLED, true)
@@ -70,6 +82,14 @@ class BridgePrefs(context: Context) {
         get() = prefs.getLong(KEY_LAST_EVENT_CALENDAR_ID, -1L)
         set(value) = prefs.edit().putLong(KEY_LAST_EVENT_CALENDAR_ID, value).apply()
 
+    var lastEventEndMs: Long
+        get() = prefs.getLong(KEY_LAST_EVENT_END_MS, 0L)
+        set(value) = prefs.edit().putLong(KEY_LAST_EVENT_END_MS, value).apply()
+
+    var lastSeenAtMs: Long
+        get() = prefs.getLong(KEY_LAST_SEEN_AT_MS, 0L)
+        set(value) = prefs.edit().putLong(KEY_LAST_SEEN_AT_MS, value).apply()
+
     var disconnectAlertSent: Boolean
         get() = prefs.getBoolean(KEY_DISCONNECT_ALERT_SENT, false)
         set(value) = prefs.edit().putBoolean(KEY_DISCONNECT_ALERT_SENT, value).apply()
@@ -82,11 +102,25 @@ class BridgePrefs(context: Context) {
         get() = prefs.getLong(KEY_LAST_SYNC_TIME_MS, 0L)
         set(value) = prefs.edit().putLong(KEY_LAST_SYNC_TIME_MS, value).apply()
 
-    fun getTargetPackageSet(): Set<String> =
-        targetPackages.split(',', ';', '\n', ' ')
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .toSet()
+    fun migrateToV2IfNeeded(): Boolean {
+        if (prefs.getBoolean(KEY_SCHEMA_V2_MIGRATED, false)) return false
+
+        var adjustedDisplay = false
+        if (prefs.contains(KEY_LEGACY_TTL_MINUTES)) {
+            val legacyTtl = prefs.getInt(KEY_LEGACY_TTL_MINUTES, DEFAULT_DISCONNECT_ALERT_MINUTES)
+            disconnectAlertMinutes = legacyTtl.coerceIn(5, 180)
+            val preset = CgmPreset.fromId(cgmProfileId)
+            calendarDisplayMinutes = preset.defaultDisplayMinutes
+            adjustedDisplay = true
+        }
+        if (prefs.contains(KEY_TARGET_PACKAGES) &&
+            prefs.getString(KEY_TARGET_PACKAGES, "")?.trim() == "com.ottai.tag"
+        ) {
+            targetPackages = DEFAULT_TARGET_PACKAGES
+        }
+        prefs.edit().putBoolean(KEY_SCHEMA_V2_MIGRATED, true).apply()
+        return adjustedDisplay
+    }
 
     fun getLastReading(): ProcessedReading? {
         val ts = prefs.getLong(KEY_LAST_READING_TS, -1L)
@@ -177,18 +211,26 @@ class BridgePrefs(context: Context) {
         private const val PREFS_NAME = "dialplate_prefs"
         private const val MAX_NOTIFICATION_LOGS = 20
 
-        const val DEFAULT_TARGET_PACKAGES = "com.ottai.tag"
+        const val DEFAULT_TARGET_PACKAGES = "com.ottai.*"
         const val DEFAULT_LOW_THRESHOLD = 3.9f
         const val DEFAULT_HIGH_THRESHOLD = 10.0f
-        const val DEFAULT_TTL_MINUTES = 15
+        const val DEFAULT_CAL_DISPLAY_MINUTES = 6
+        const val DEFAULT_DISCONNECT_ALERT_MINUTES = 15
+        const val DEFAULT_MIN_WRITE_INTERVAL_SEC = 0
         const val DEFAULT_NIGHTSCOUT_PORT = 17580
+        const val ALT_NIGHTSCOUT_PORT = 17590
 
         private const val KEY_BRIDGE_ENABLED = "bridge_enabled"
+        private const val KEY_CGM_PROFILE = "cgm_profile"
         private const val KEY_TARGET_PACKAGES = "target_packages"
         private const val KEY_CUSTOM_REGEX = "custom_regex"
         private const val KEY_LOW_THRESHOLD = "low_threshold"
         private const val KEY_HIGH_THRESHOLD = "high_threshold"
-        private const val KEY_TTL_MINUTES = "ttl_minutes"
+        private const val KEY_LEGACY_TTL_MINUTES = "ttl_minutes"
+        private const val KEY_CAL_DISPLAY_MINUTES = "calendar_display_minutes"
+        private const val KEY_DISCONNECT_ALERT_MINUTES = "disconnect_alert_minutes"
+        private const val KEY_MIN_WRITE_INTERVAL_SEC = "min_write_interval_sec"
+        private const val KEY_SCHEMA_V2_MIGRATED = "schema_v2_migrated"
         private const val KEY_STALE_ALERT_ENABLED = "stale_alert_enabled"
         private const val KEY_NIGHTSCOUT_ENABLED = "nightscout_enabled"
         private const val KEY_NIGHTSCOUT_PORT = "nightscout_port"
@@ -198,6 +240,8 @@ class BridgePrefs(context: Context) {
         private const val KEY_UPDATE_STRATEGY = "update_strategy"
         private const val KEY_LAST_EVENT_ID = "last_event_id"
         private const val KEY_LAST_EVENT_CALENDAR_ID = "last_event_calendar_id"
+        private const val KEY_LAST_EVENT_END_MS = "last_event_end_ms"
+        private const val KEY_LAST_SEEN_AT_MS = "last_seen_at_ms"
         private const val KEY_DISCONNECT_ALERT_SENT = "disconnect_alert_sent"
         private const val KEY_LAST_SYNC_STATUS = "last_sync_status"
         private const val KEY_LAST_SYNC_TIME_MS = "last_sync_time_ms"

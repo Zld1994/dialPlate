@@ -27,16 +27,16 @@ Lightweight smartwatches such as the **HUAWEI WATCH GT 5 Pro** (Lite Wearable / 
 ## Key Features
 
 - **100% Local Zero-Cloud Closed Loop**: Works completely offline — no personal server, VPS, or third-party cloud relay required.
-- **3-in-1 Local Data Ingestion**:
-  - **CGM Notification Listener**: Parses Ottai Health (`com.ottai.tag`) and other CGM persistent notifications in real time (supports `mmol/L`, `mg/dL`, Chinese & English trend phrases, plus custom regex & live raw capture log).
-  - **Local Broadcast Receiver**: Listens for `com.eveningoutpost.dexdrip.BgEstimate` intents from xDrip+ / AAPS.
-  - **Embedded Loopback Nightscout Server**: Built-in `http://127.0.0.1:17580/api/v1/entries` HTTP endpoint with optional `api-secret` (plain or SHA-1).
-- **Clean Rolling Calendar Sync**:
-  - Creates a dedicated local sub-calendar (`Glucose Monitor`) so your personal meetings stay untouched (and lets you switch to any writable system calendar in one tap).
-  - Updates the exact same event in place with `HAS_ALARM = 0` (zero calendar ring/vibration spam).
-  - Automatically expires after a configurable TTL (default **15 minutes**) so stale readings vanish from your watch face instead of misleading you.
-- **Split Keep-Alive & Disconnect Channels**: Low-importance silent keep-alive notification (hidable in one tap) separated from a one-shot high-priority disconnect alert when readings stop updating past TTL.
-- **Multi-Brand Detection & Bilingual UI**: Auto-detects 8 Android / HarmonyOS 4.x device families with tailored keep-alive instructions and one-tap OEM settings shortcuts, plus instant **Auto / 中文 / English** switching.
+- **4-in-1 Local Data Ingestion**:
+  - **CGM Notification Listener**: Prefix-wildcard matching (`com.ottai.*`, `com.microtech.aidexx*`), parses text & `RemoteViews`, supports `mmol/L`, `mg/dL`, EN/ZH trend words, auto-inferred slope arrows, custom regex, and one-tap log sharing.
+  - **Juggluco Native Broadcast (`glucodata.Minute`)**: Receives 1-minute BLE streams covering **FreeStyle Libre 1/2/3, Sibionics GS1/GS3, Dexcom G7/ONE+, and AiDEX X/LinX**.
+  - **xDrip+ / AAPS Local Broadcast (`BgEstimate`)**: Receives `com.eveningoutpost.dexdrip.BgEstimate` (`mg/dL` strictly converted).
+  - **Embedded Loopback Nightscout Server**: Built-in `http://127.0.0.1:17580` (`/api/v1/entries`, `entries/current.json`, `status.json`) with automatic port-conflict detection and one-tap switch to `17590`.
+- **Decoupled Watch Span vs Disconnect Alert**:
+  - **Watch Display Span** (`2–60 min`, default **6 min** for 5-min CGMs): Keeps a +1 min overlap over sensor cadence so watch sync jitter never flickers blank while matching the true data timestamp on the watch card.
+  - **Disconnect Alert Threshold** (`5–180 min`, default **15 min**): Independent heartbeat tracking (`lastSeenAtMs`) prevents false disconnect alerts during steady glucose readings.
+  - **1-Min Write Throttling**: Automatically throttles calendar updates (`90s`) for 1-minute streams without affecting disconnect detection.
+- **Split Keep-Alive & Multi-Brand Support**: Low-importance silent keep-alive channel (hidable in one tap), auto-detection for 8 Android / HarmonyOS 4.x brands, and instant **Auto / 中文 / English** UI switching.
 
 ---
 
@@ -44,21 +44,45 @@ Lightweight smartwatches such as the **HUAWEI WATCH GT 5 Pro** (Lite Wearable / 
 
 ```mermaid
 flowchart LR
-    CGM["CGM Sensor & Official App (e.g. Ottai)"] --> N["Notification Listener (com.ottai.tag)"]
-    XD["xDrip+ / AAPS"] --> B["Local Broadcast (BgEstimate)"]
-    NSApp["Local Uploader / Tool"] --> NS["Loopback Nightscout (127.0.0.1:17580)"]
+    CGM["CGM Official App (e.g. Ottai / AiDEX X)"] --> N["Notification Listener (Prefix Rules)"]
+    JG["Juggluco (tk.glucodata)"] --> JM["Broadcast (glucodata.Minute)"]
+    XD["xDrip+ / AAPS"] --> B["Broadcast (BgEstimate)"]
+    NSApp["Local Uploader"] --> NS["Loopback Nightscout (127.0.0.1:17580/17590)"]
 
-    N --> Pipe["GlucosePipeline (Dedupe, Delta, Thresholds)"]
+    N --> Pipe["GlucosePipeline (Dedupe, Slope Arrow, Throttle)"]
+    JM --> Pipe
     B --> Pipe
     NS --> Pipe
 
-    Pipe --> Cal["CalendarSyncManager (Rolling 15-min Event, No Alarm)"]
-    Pipe --> Mon["StaleMonitorState (1-shot Alert after TTL)"]
+    Pipe --> Cal["CalendarSyncManager (Cadence+1m Event, No Alarm)"]
+    Pipe --> Mon["StaleMonitorState (lastSeenAtMs -> 1-shot Alert)"]
 
     Cal --> SysCal["Android System Calendar"]
     SysCal --> Health["Huawei Health App"]
     Health --> Watch["GT 5 Pro Watch Face (Next Schedule)"]
 ```
+
+---
+
+## Supported CGMs & Tiers
+
+| CGM Brand / Hub | Android Package ID | Cadence | Official Notification Has Live Value? | Recommended Channel | Support Tier |
+| :--- | :--- | :---: | :---: | :--- | :---: |
+| **Ottai (China)** | `com.ottai.tag` (Pro: `.professional`) | 5 min | ✅ Verified (`4.9 mmol/L →`) | Direct Notification | **Tier A** |
+| **Juggluco** | `tk.glucodata` | **1 min** | ✅ Native stream hub | `glucodata.Minute` Broadcast | **Tier A** |
+| **xDrip+ / AAPS** | `com.eveningoutpost.dexdrip` | 5 min | ✅ Native hub | `BgEstimate` Broadcast | **Tier A** |
+| **Ottai Global / Syai X1** | `com.ottai.seas` / `com.syai.tag` | 5 min | 🟡 Needs sample | Direct Notification (`com.ottai.*` / `com.syai.*`) | **Tier B** |
+| **MicroTech AiDEX X / LinX** | `com.microtech.aidexx*` | 1 min (~2.3m) | 🟡 `RemoteViews` (no arrow) | Direct Notification (auto-inferred arrow) or Juggluco | **Tier B** |
+| **Sibionics GS1 / GS3** | `com.sisensing.*` | 5 min (GS1 raw 1m) | ❌ Alerts only | **Juggluco (`glucodata.Minute`)** | **Tier C** |
+| **FreeStyle Libre 1/2/3** | `com.freestylelibre.app.*` | 1 min (BLE) | ❌ NFC / alerts only | **Juggluco (`glucodata.Minute`)** | **Tier C** |
+| **Dexcom G6/G7/ONE/ONE+/Stelo** | `com.dexcom.*` | 5 min | ❌ Quick Glance only | **xDrip+ / Juggluco Broadcast** | **Tier C** |
+| **Yuwell Anytime** | `com.yuwell.cgm` / `.oversea` | 3 min | ❌ Alerts only | Local Nightscout / Cloud uploader | **Tier D** |
+| **Sinocare iCan i3/i6** | `com.sino.care` / `com.sinocare.*` | 3 min | ❌ Alerts / voice only | Local Nightscout / Patched xDrip | **Tier D** |
+| **Medtrum EasySense / TouchCare** | `com.medtrum.*` | 2 min | 🟡 Unverified | Local Nightscout / Needs sample | **Tier D** |
+| **Ottai Share / LibreLinkUp** | `com.ottai.share` / `org.nativescript.LibreLinkUp` | Cloud | — | Follower apps only (not local sensors) | **N/A** |
+
+> [!TIP]
+> For **Tier B** apps, turn on Notification Access in dialPlate and use **Share** in the Captured Notification Log to contribute sanitized notification samples via a **CGM Adapter Request** issue!
 
 ---
 
@@ -68,7 +92,7 @@ dialPlate runs natively on **Android 8.0+ (API 26–35)** and **HarmonyOS 4.x / 
 
 | Platform / Brand | Status | Recommended Background / Keep-Alive Settings |
 | :--- | :---: | :--- |
-| **Xiaomi / Redmi / POCO** (HyperOS / MIUI) | ✅ Verified | Set `Ottai`, `Huawei Health`, and `dialPlate` to Battery Saver **No restrictions**, enable **Autostart**, and lock in Recents. |
+| **Xiaomi / Redmi / POCO** (HyperOS / MIUI) | ✅ Verified | Set CGM app, `Huawei Health`, and `dialPlate` to Battery Saver **No restrictions**, enable **Autostart**, and lock in Recents. |
 | **Huawei** (HarmonyOS 4.x / EMUI) | ✅ Supported | Settings → Apps → App launch → **Manage manually** (enable Auto-launch, Secondary launch, Run in background). |
 | **Honor** (MagicOS) | ✅ Supported | Settings → Apps → App launch → **Manual** (enable all 3 background toggles) and lock in Recents. |
 | **OPPO / OnePlus / Realme** (ColorOS) | ✅ Supported | App Info → Battery usage → Enable **Allow background activity** & **Allow auto-launch**, then lock in Recents. |
@@ -76,12 +100,12 @@ dialPlate runs natively on **Android 8.0+ (API 26–35)** and **HarmonyOS 4.x / 
 | **Samsung** (One UI) | ✅ Supported | App Info → Battery → **Unrestricted**, and add to **Never auto sleeping apps**. |
 | **Meizu** (Flyme) | ✅ Supported | Phone Manager → Permissions → **Keep running in background** & **Autostart**, and lock in Recents. |
 | **Google Pixel / Generic Android** | ✅ Supported | App Info → App battery usage → **Unrestricted**; keep Huawei Health Calendar Sync enabled. |
-| **HarmonyOS NEXT (5/6)** | ⚠️ Cloud Relay Needed | Sandbox blocks cross-app notification reading (`@SystemApi`). Requires Ottai cloud Nightscout relay → signed `CalendarKit` app. |
-| **iPhone (iOS)** | ⚠️ Cloud Relay Needed | iOS sandbox forbids reading other apps' notifications. Use Ottai cloud Nightscout relay → iOS Shortcuts / Sugarmate (`EventKit`). |
+| **HarmonyOS NEXT (5/6)** | ⚠️ Cloud Relay Needed | Sandbox blocks cross-app notification reading (`@SystemApi`). Requires cloud Nightscout relay → signed `CalendarKit` app. |
+| **iPhone (iOS)** | ⚠️ Cloud Relay Needed | iOS sandbox forbids reading other apps' notifications. Use cloud Nightscout relay → iOS Shortcuts / Sugarmate (`EventKit`). |
 
 ---
 
-## Watch Face Display Format
+## Watch Face Display & Timing Design
 
 The formatted calendar event title omits redundant timestamps because the watch's **Next Schedule** card renders the active time window (`HH:mm-HH:mm`) underneath automatically:
 
@@ -91,46 +115,29 @@ The formatted calendar event title omits redundant timestamps because the watch'
 | **High glucose** | `> 10.0 mmol/L` | `▲11.2↑ +0.5` | High prefix `▲`, rising `↑`, `+0.5` change |
 | **Low glucose** | `< 3.9 mmol/L` | `▼3.6↓ -0.4` | Low prefix `▼`, falling `↓`, `-0.4` change |
 | **First reading / >30m gap** | — | `6.4→` | Delta omitted when no recent prior reading exists |
-| **No update for >15 min** | Configurable (`5–60 min`) | *(Disappears)* | Event ends automatically; one disconnect alert is sent |
+| **Past Watch Span (e.g. 6 min)** | `cadence + 1 min` | *(Disappears)* | Prevents stale readings if BLE drops; alerts after **15 min** |
+
+> [!NOTE]
+> Setting Watch Span equal to sensor cadence (e.g. `5 min` for a 5-min sensor) causes periodic blank flickers because Huawei Health takes 5–30 seconds to push calendar edits over Bluetooth. A **+1 min buffer (`6 min`)** eliminates flicker while keeping the card's time window aligned with fresh readings.
 
 ---
 
 ## Quick Start
 
 1. **Download & Install APK**:
-   - Download the latest **`dialPlate-debug-apk`** artifact from the [GitHub Actions](https://github.com/Zld1994/dialPlate/actions/workflows/build-apk.yml) page and install it on your phone.
-2. **Grant Core Permissions**:
-   - Open **dialPlate** (switch UI language anytime via **Auto / 中文 / English** at the top).
-   - Grant **Notification Access**, **Calendar Read/Write**, **Post Notifications**, and **Ignore Battery Optimization**.
-3. **Hide the Persistent Keep-Alive Notification (Optional)**:
-   - Android requires a foreground notification while keeping background services & `127.0.0.1` active.
-   - Tap **Hide** in the permissions card and toggle off **only `Silent Keep-Alive`** — your `CGM Disconnect Alert` channel remains active.
-4. **Apply Phone-Specific Background Settings**:
-   - Follow the auto-detected brand guide on the home screen (or tap **Open Phone Background / App Settings**) for your CGM app, Huawei Health, and dialPlate.
-5. **Configure Huawei Health & Watch Face**:
+   - Download **`dialPlate-debug-apk`** from [GitHub Actions](https://github.com/Zld1994/dialPlate/actions/workflows/build-apk.yml) and install it.
+2. **Pick Your CGM Preset**:
+   - Choose your sensor preset (e.g., **Ottai M8/M9 · 5 min** or **Juggluco · 1 min**) to auto-fill Watch Span, Disconnect Threshold, and Package Rules.
+   - If using **Juggluco**: in Juggluco `Settings → Glucodata broadcast`, tick **dialPlate**; if port `17580` conflicts with Juggluco's web server, tap **Switch to 17590**.
+3. **Grant Permissions & Hide Silent Notification**:
+   - Grant **Notification Access** (for notification sources), **Calendar Read/Write**, **Post Notifications**, and **Ignore Battery Optimization**.
+   - Tap **Hide** to turn off only `Silent Keep-Alive` while keeping `CGM Disconnect Alert` enabled.
+4. **Configure Huawei Health & Watch Face**:
    - In **Huawei Health**: `Devices → Your Watch → Device settings → Apps → Calendar` → enable **Sync calendar events to watch**.
    - On **GT 5 Pro**: Long-press a modular watch face → customize a slot → select **Calendar → Next Schedule**.
-6. **Verify in One Tap**:
-   - Tap **Test Write `6.4→ +0.2`** in dialPlate and check your watch face.
-   - If your watch ignores the dedicated local `Glucose Monitor` sub-calendar, select your phone's default calendar in the dropdown and tap Test Write again.
-
----
-
-## 3-in-1 Local Data Sources
-
-1. **CGM Notification Listener (Primary)**:
-   - Default package: `com.ottai.tag` (verified against live notifications like `4.9 mmol/L → · 更新时间：下午11:11` as well as English formats such as `6.4 mmol/L ↗ · Updated: 11:11 PM`).
-   - Supports comma-separated package IDs and an optional custom regex (capture group 1) for other CGM apps.
-2. **Local Broadcast (xDrip+ / AAPS)**:
-   - Listens for `com.eveningoutpost.dexdrip.BgEstimate` (`Extras.BgEstimate`, `Extras.BgSlopeName`, `Extras.Time`).
-3. **Embedded Local Nightscout (`127.0.0.1`)**:
-   - Default endpoint: `http://127.0.0.1:17580/api/v1/entries` (`GET /api/v1/status.json`, `GET /api/v1/entries.json`, `POST /api/v1/entries`).
-   - Example local test via ADB or terminal on-device:
-     ```bash
-     curl -X POST http://127.0.0.1:17580/api/v1/entries \
-       -H "Content-Type: application/json" \
-       -d '[{"type":"sgv","sgv":115,"direction":"FortyFiveUp"}]'
-     ```
+   - **Coexistence Tip**: Ottai Health also declares system calendar permissions; prefer dialPlate's dedicated local sub-calendar (**Glucose Monitor**) to avoid conflicts if Ottai writes events.
+5. **Verify in One Tap**:
+   - Tap **Test Write `6.4→ +0.2`** and verify it appears on your watch face.
 
 ---
 
@@ -141,7 +148,6 @@ The formatted calendar event title omits redundant timestamps because the watch'
   ```bash
   gradle testDebugUnitTest assembleDebug --stacktrace
   ```
-- Output APK path: `app/build/outputs/apk/debug/app-debug.apk`.
 - Every push to `main` and every pull request automatically runs tests and uploads the Debug APK via [build-apk.yml](.github/workflows/build-apk.yml).
 
 ---

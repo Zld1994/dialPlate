@@ -27,16 +27,16 @@
 ## 核心特性
 
 - **100% 纯本机零云端闭环**：无需自建服务器、VPS 或任何第三方云端中转，断网或无信号环境下依然正常运行。
-- **三合一本地数据接入**：
-  - **CGM 通知栏监听**：默认实时解析「欧态健康」（`com.ottai.tag`）常驻通知（同时支持 `mmol/L`、`mg/dL`、中英文趋势词、自定义正则及最近 20 条原文抓包日志）。
-  - **本地广播接收**：兼容接收 xDrip+ / AAPS 发出的 `com.eveningoutpost.dexdrip.BgEstimate` 本地广播。
-  - **内嵌本地 Nightscout 服务**：内置 `http://127.0.0.1:17580/api/v1/entries` 轻量 HTTP 接收端，支持可选 `api-secret`（明文或 SHA-1）。
-- **干净的日历滚动覆盖**：
-  - 支持创建独立本地子日历 **「血糖监测」**，不弄脏工作/生活主日历（亦可一键切换为手机默认日历）。
-  - 原地覆盖同一条事件，且固定 `HAS_ALARM = 0`（绝不触发日历响铃或震动）。
-  - 支持配置有效期 TTL（默认 **15 分钟**），超时未更新自动结束撤下，避免断联后表盘残留旧值误导判断。
-- **保活与断联双通道分离**：最低优先级静默保活通知（支持 App 内一键隐藏）与高优先级「15 分钟断联补发一次提醒」完全拆开，互不干扰。
-- **全品牌机型识别与中英双语**：自动识别 8 大安卓 / 鸿蒙 4.x 品牌并给出对应保活路径与一键跳转，顶部支持 **跟随系统 / 中文 / English** 即时切换。
+- **四合一本地数据接入**：
+  - **CGM 通知栏监听**：支持前缀通配（`com.ottai.*`、`com.microtech.aidexx*`），同时解析普通文本与 `RemoteViews`，支持 `mmol/L`、`mg/dL`、中英文趋势词、缺箭头自动按斜率推算、自定义正则及日志一键分享。
+  - **Juggluco 原生广播（`glucodata.Minute`）**：接收 1 分钟 BLE 实时流，一次打通 **雅培 Libre 1/2/3、硅基动感 GS1/GS3、Dexcom G7/ONE+、微泰 AiDEX X/LinX**。
+  - **xDrip+ / AAPS 本地广播（`BgEstimate`）**：兼容 `com.eveningoutpost.dexdrip.BgEstimate`（严格按 `mg/dL` 换算）。
+  - **内嵌本地 Nightscout 服务**：内置 `http://127.0.0.1:17580`（`/api/v1/entries`、`entries/current.json`、`status.json`），支持端口冲突检测并可一键切换至 `17590`。
+- **「表盘显示跨度」与「断联提醒阈值」彻底解耦**：
+  - **表盘显示跨度**（`2–60 分钟`，5 分钟传感器默认 **`6 分钟`**）：比采样周期多留 1 分钟同步缓冲，避免每次同步间隙表盘闪空，同时底部时间段贴合真实采样时刻。
+  - **断联提醒阈值**（`5–180 分钟`，默认 **`15 分钟`**）：基于独立心跳时间 `lastSeenAtMs` 判定，血糖连续平稳不误报，真断联才震动提醒一次。
+  - **1 分钟数据源写入节流**：1 分钟节奏自动启用 `90 秒` 日历写入节流，避免高频写日历耗电，同时不影响断联心跳。
+- **独立通知频道与全品牌引导**：静默保活通知支持一键隐藏（不影断联报警），自动识别 8 大安卓 / 鸿蒙 4.x 品牌并内置 **跟随系统 / 中文 / English** 即时切换。
 
 ---
 
@@ -44,21 +44,45 @@
 
 ```mermaid
 flowchart LR
-    CGM["CGM 传感器与官方 App (如欧态健康)"] --> N["通知栏监听 (com.ottai.tag)"]
+    CGM["CGM 官方 App (如欧态 / 微泰 AiDEX X)"] --> N["通知栏监听 (支持包名前缀通配)"]
+    JG["Juggluco (tk.glucodata)"] --> JM["本地广播 (glucodata.Minute)"]
     XD["xDrip+ / AAPS"] --> B["本地广播 (BgEstimate)"]
-    NSApp["本地上传工具"] --> NS["本地 Nightscout (127.0.0.1:17580)"]
+    NSApp["本地上传工具"] --> NS["本地 Nightscout (127.0.0.1:17580/17590)"]
 
-    N --> Pipe["GlucosePipeline (去重 / 算差值 / 判阈值)"]
+    N --> Pipe["GlucosePipeline (去重 / 斜率箭头 / 写入节流)"]
+    JM --> Pipe
     B --> Pipe
     NS --> Pipe
 
-    Pipe --> Cal["CalendarSyncManager (15分钟滚动事件 / 无闹铃)"]
-    Pipe --> Mon["StaleMonitorState (超时触发单次断联提醒)"]
+    Pipe --> Cal["CalendarSyncManager (周期+1分滚动事件 / 无闹铃)"]
+    Pipe --> Mon["StaleMonitorState (lastSeenAtMs -> 单次断联提醒)"]
 
     Cal --> SysCal["手机系统日历"]
     SysCal --> Health["华为运动健康 App"]
     Health --> Watch["GT 5 Pro 表盘 (最近日程)"]
 ```
+
+---
+
+## 多品牌 CGM 支持矩阵
+
+| CGM 品牌 / 数据中枢 | Android 包名 | 采样节奏 | 官方通知含实时数值 | 推荐接入通路 | 支持层级 |
+| :--- | :--- | :---: | :---: | :--- | :---: |
+| **欧态健康（中国版）** | `com.ottai.tag`（专业版 `.professional`） | 5 分钟 | ✅ 已实测（`4.9 mmol/L →`） | 官方通知栏直抓 | **Tier A** |
+| **Juggluco** | `tk.glucodata` | **1 分钟** | ✅ 开源多品牌中枢 | `glucodata.Minute` 本地广播 | **Tier A** |
+| **xDrip+ / AAPS** | `com.eveningoutpost.dexdrip` | 5 分钟 | ✅ 开源中枢 | `BgEstimate` 本地广播 | **Tier A** |
+| **欧态国际版 / Syai X1** | `com.ottai.seas` / `com.syai.tag` | 5 分钟 | 🟡 待真机样本 | 通知栏直抓（`com.ottai.*` / `com.syai.*`） | **Tier B** |
+| **微泰动泰 AiDEX X / LinX** | `com.microtech.aidexx*` | 1 分钟（有效 ~2.3m） | 🟡 `RemoteViews`（无箭头） | 通知直抓（自动推算箭头）或 Juggluco | **Tier B** |
+| **硅基动感 GS1 / GS3** | `com.sisensing.*` | 5 分钟（GS1 原始 1m） | ❌ 仅图标与告警 | **Juggluco (`glucodata.Minute`)** | **Tier C** |
+| **雅培瞬感 Libre 1/2/3** | `com.freestylelibre.app.*` | 1 分钟（BLE） | ❌ 仅 NFC / 告警 | **Juggluco (`glucodata.Minute`)** | **Tier C** |
+| **Dexcom G6/G7/ONE/ONE+/Stelo** | `com.dexcom.*` | 5 分钟 | ❌ 仅锁屏卡片 | **xDrip+ / Juggluco 本地广播** | **Tier C** |
+| **鱼跃安耐糖** | `com.yuwell.cgm` / `.oversea` | 3 分钟 | ❌ 不暴露实时值 | 本地 Nightscout / 云端上传器 | **Tier D** |
+| **三诺爱看 i3/i6** | `com.sino.care` / `com.sinocare.*` | 3 分钟 | ❌ 仅告警/语音 | 本地 Nightscout / Patched xDrip | **Tier D** |
+| **美奇 EasySense / TouchCare** | `com.medtrum.*` | 2 分钟 | 🟡 尚无确证 | 本地 Nightscout / 待真机通知样本 | **Tier D** |
+| **Ottai Share / LibreLinkUp** | `com.ottai.share` / `org.nativescript.LibreLinkUp` | 云同步 | — | 纯云端亲友看数端（非本地数据源） | **不适用** |
+
+> [!TIP]
+> 如果你在使用 **Tier B**（或其它未知）CGM 品牌，开启通知使用权后可在日志卡片点击 **「分享」**，通过 **CGM Adapter Request** Issue 提交脱敏后的原文样本，我们会尽快为你升级适配！
 
 ---
 
@@ -68,7 +92,7 @@ dialPlate 原生兼容 **Android 8.0+（API 26–35）** 与 **华为 HarmonyOS 
 
 | 平台 / 手机品牌 | 支持状态 | 建议后台与保活设置要点 |
 | :--- | :---: | :--- |
-| **小米 / 红米 / POCO**（澎湃 OS / MIUI） | ✅ 已真机验证 | 为「欧态健康」「华为运动健康」「dialPlate」设省电策略 **无限制** + **自启动**，并在多任务界面下拉加锁。 |
+| **小米 / 红米 / POCO**（澎湃 OS / MIUI） | ✅ 已真机验证 | 为 CGM 官方 App、「华为运动健康」「dialPlate」设省电策略 **无限制** + **自启动**，并在多任务界面下拉加锁。 |
 | **华为**（HarmonyOS 4.x / EMUI） | ✅ 完整支持 | 设置 → 应用和服务 → 应用启动管理 → **关闭自动管理**（全开自启动、关联启动、后台活动）。 |
 | **荣耀**（MagicOS） | ✅ 完整支持 | 设置 → 应用 → 应用启动管理 → 改为 **手动管理**（全开 3 个后台开关），并在最近任务下拉锁定。 |
 | **OPPO / 一加 / 真我**（ColorOS） | ✅ 完整支持 | 应用信息 → 耗电管理 → 开启 **允许完全后台行为** 与 **允许自启动**，并在多任务卡片锁定。 |
@@ -76,12 +100,12 @@ dialPlate 原生兼容 **Android 8.0+（API 26–35）** 与 **华为 HarmonyOS 
 | **三星**（One UI） | ✅ 完整支持 | 应用信息 → 电池 → 设为 **不受限制**，并将上述应用加入 **从不休眠的应用程序**。 |
 | **魅族**（Flyme） | ✅ 完整支持 | 手机管家 → 权限管理 → 开启 **允许后台运行** 与 **自启动**，并在多任务列表锁定。 |
 | **Google Pixel / 原生安卓通用** | ✅ 完整支持 | 应用信息 → 应用电池用量 → 设为 **不受限制**，保持华为运动健康日历权限与同步开启。 |
-| **纯血鸿蒙 HarmonyOS NEXT (5/6)** | ⚠️ 需云端中转 | 系统禁止普通三方应用读取其他 App 通知（`@SystemApi`）。需结合欧态远程云监控中转，再由已签名 `CalendarKit` 应用拉取写日历。 |
-| **iPhone (iOS)** | ⚠️ 需云端中转 | iOS 沙箱禁止读取其他 App 通知。需利用欧态「远程云监控」→ 轻量云端 Nightscout → iOS 快捷指令 / Sugarmate（`EventKit`）写系统日历。 |
+| **纯血鸿蒙 HarmonyOS NEXT (5/6)** | ⚠️ 需云端中转 | 系统禁止普通三方应用读取其他 App 通知（`@SystemApi`）。需结合云端 Nightscout 中转，再由已签名 `CalendarKit` 应用写日历。 |
+| **iPhone (iOS)** | ⚠️ 需云端中转 | iOS 沙箱禁止读取其他 App 通知。需利用云端 Nightscout 中转 → iOS 快捷指令 / Sugarmate（`EventKit`）写系统日历。 |
 
 ---
 
-## 表盘展示格式
+## 表盘展示与时间窗设计
 
 日历事件标题故意**不带时间戳**，因为手表表盘的「最近日程」卡片底部会自动渲染本次有效时间段（`HH:mm-HH:mm`），整体排版最紧凑醒目：
 
@@ -91,46 +115,29 @@ dialPlate 原生兼容 **Android 8.0+（API 26–35）** 与 **华为 HarmonyOS 
 | **偏高提示** | `> 10.0 mmol/L` | `▲11.2↑ +0.5` | 自动加偏高前缀 `▲`，上升 `↑`，变化 `+0.5` |
 | **偏低提示** | `< 3.9 mmol/L` | `▼3.6↓ -0.4` | 自动加偏低前缀 `▼`，下降 `↓`，变化 `-0.4` |
 | **首次读数 / 间隔超 30 分** | — | `6.4→` | 无近期前值时不显示差值，避免误导 |
-| **断联超过 15 分钟** | 可配置（`5–60 分钟`） | *（自动从表盘消失）* | 日程到点自动结束，并触发一次高优先级断联提醒 |
+| **超过显示跨度（如 6 分钟）** | `采样周期 + 1 分钟` | *（自动从表盘消失）* | 掉线后不残留旧值误导判断；**15 分钟** 未恢复发单次断联提醒 |
+
+> [!NOTE]
+> 对 5 分钟采样一次的传感器，**不能**把日历跨度直接设为正好的 `5 分钟`：华为运动健康同步到手表存在 5–30 秒常规延迟，设为 5 分钟会导致每个周期都周期性闪空。留 **1 分钟缓冲（即 `6 分钟`）** 是兼顾“不闪屏”和“时间不失真”的最佳值。
 
 ---
 
 ## 快速上手
 
 1. **下载并安装 APK**：
-   - 前往 [GitHub Actions](https://github.com/Zld1994/dialPlate/actions/workflows/build-apk.yml) 最新成功构建中下载 **`dialPlate-debug-apk`** 并安装到手机。
-2. **授予基础权限**：
-   - 打开 **dialPlate**（顶部可随时切换 **跟随系统 / 中文 / English**）。
-   - 依次授予 **通知使用权**、**系统日历读写**、**通知发送权限** 与 **忽略电池优化**。
-3. **（可选）一键隐藏常驻保活通知**：
-   - Android 强制要求开启前台保活服务时必须绑定通知。
-   - 点击权限卡里的 **「一键隐藏」**，在系统通道设置页**只关闭「后台保活状态（静默）」**，同时保持 **「血糖数据断联提醒」** 开启即可彻底净化状态栏。
-4. **按本机品牌做好后台保活**：
-   - 参照首页自动识别出的品牌指引（或点击 **「一键跳转本品牌后台 / 自启动设置」**），对 CGM 官方 App、华为运动健康与 dialPlate 放行后台。
-5. **配置华为运动健康与 GT 5 Pro 表盘**：
+   - 前往 [GitHub Actions](https://github.com/Zld1994/dialPlate/actions/workflows/build-apk.yml) 下载最新 **`dialPlate-debug-apk`** 并安装。
+2. **选择你的 CGM 品牌预设**：
+   - 在配置卡选择对应预设（如 **欧态 M8/M9 · 5 分钟** 或 **Juggluco · 1 分钟**），自动填充日历跨度、断联阈值与包名规则。
+   - 若搭配 **Juggluco**：在 Juggluco 菜单 `设置 → Glucodata 广播` 中勾选 **dialPlate**；若同时开了 Juggluco Web 服务器导致 `17580` 端口冲突，点界面提示的 **「改用 17590」** 即可。
+3. **授予基础权限并隐藏常驻通知**：
+   - 授予 **通知使用权**（使用广播预设可跳过）、**系统日历读写**、**通知发送权限** 与 **忽略电池优化**。
+   - 点击 **「一键隐藏」**，在系统通道页只关闭 **「后台保活状态（静默）」**，保留 **「血糖数据断联提醒」**。
+4. **配置华为运动健康与 GT 5 Pro 表盘**：
    - 打开 **华为运动健康 App**：`设备 → 你的手表 → 设备设置 → 应用 → 日历` → 开启 **「将日历数据同步至手表」**。
    - 在 **GT 5 Pro** 上长按模块化表盘 → 自定义组件槽位 → 选择 **「日历 → 最近日程」**。
-6. **一键测试验证**：
-   - 在 dialPlate 中点击 **「测试写入 6.4→ +0.2」**，观察手表表盘刷新。
-   - 如果手表未同步独立新建的「血糖监测」本地子日历，在下拉框切回手机默认主日历再测试一次即可。
-
----
-
-## 三合一本地数据源说明
-
-1. **CGM 通知栏监听（主通道）**：
-   - 默认监听包名 `com.ottai.tag`（已针对实测 `4.9 mmol/L → · 更新时间：下午11:11` 及英文 `6.4 mmol/L ↗ · Updated: 11:11 PM` 等格式适配）。
-   - 支持逗号分隔填写多个包名，并支持自定义正则表达式（第 1 捕获组）适配其他品牌 CGM 通知。
-2. **本地广播（xDrip+ / AAPS）**：
-   - 监听 `com.eveningoutpost.dexdrip.BgEstimate`（读取 `Extras.BgEstimate`、`Extras.BgSlopeName`、`Extras.Time`）。
-3. **内嵌本地 Nightscout（`127.0.0.1`）**：
-   - 默认监听地址 `http://127.0.0.1:17580/api/v1/entries`（支持 `GET /api/v1/status.json`、`GET /api/v1/entries.json`、`POST /api/v1/entries`）。
-   - 可在手机本地或通过 ADB 终端测试推送：
-     ```bash
-     curl -X POST http://127.0.0.1:17580/api/v1/entries \
-       -H "Content-Type: application/json" \
-       -d '[{"type":"sgv","sgv":115,"direction":"FortyFiveUp"}]'
-     ```
+   - **共存提示**：欧态健康自身也声明了日历权限，建议优先使用 dialPlate 创建的独立子日历 **「血糖监测」**，避免日程互相抢占表盘槽位。
+5. **一键测试验证**：
+   - 点击 **「测试写入 6.4→ +0.2」**，确认手表表盘正常刷新。
 
 ---
 
@@ -141,7 +148,6 @@ dialPlate 原生兼容 **Android 8.0+（API 26–35）** 与 **华为 HarmonyOS 
   ```bash
   gradle testDebugUnitTest assembleDebug --stacktrace
   ```
-- 编译产物输出路径：`app/build/outputs/apk/debug/app-debug.apk`。
 - 每次推送到 `main` 分支或发起 Pull Request，都会通过 [build-apk.yml](.github/workflows/build-apk.yml) 自动运行单测并上传 APK 产物。
 
 ---

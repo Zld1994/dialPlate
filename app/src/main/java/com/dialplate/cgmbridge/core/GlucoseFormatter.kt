@@ -63,4 +63,24 @@ object GlucoseFormatter {
         return abs(input.timestampMs - previous.timestampMs) < 30_000L &&
             previous.trendArrow == input.trendArrow
     }
+
+    fun inferTrendArrow(
+        previous: ProcessedReading?,
+        currentMmol: Double,
+        currentTimeMs: Long
+    ): String {
+        if (previous == null) return ""
+        val gapMs = currentTimeMs - previous.timestampMs
+        if (gapMs < 60_000L || gapMs > 15 * 60_000L) return ""
+        val rateMgdlPerMin = ((currentMmol - previous.mmol) * 18.0182) / (gapMs / 60_000.0)
+        return when {
+            rateMgdlPerMin >= 3.5 -> "↑↑"
+            rateMgdlPerMin >= 2.0 -> "↑"
+            rateMgdlPerMin >= 1.0 -> "↗"
+            rateMgdlPerMin > -1.0 -> "→"
+            rateMgdlPerMin > -2.0 -> "↘"
+            rateMgdlPerMin > -3.5 -> "↓"
+            else -> "↓↓"
+        }
+    }
 }

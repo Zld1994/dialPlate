@@ -9,6 +9,8 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
@@ -30,7 +32,9 @@ import com.dialplate.cgmbridge.core.BridgePrefs
 import com.dialplate.cgmbridge.core.CalendarOption
 import com.dialplate.cgmbridge.core.CalendarUpdateStrategy
 import com.dialplate.cgmbridge.core.CalendarWindowMode
+import com.dialplate.cgmbridge.core.CgmPreset
 import com.dialplate.cgmbridge.core.GlucosePipeline
+import com.dialplate.cgmbridge.core.SupportTier
 import com.dialplate.cgmbridge.databinding.ActivityMainBinding
 import com.dialplate.cgmbridge.device.DeviceBrand
 import com.dialplate.cgmbridge.device.DeviceSettingsLauncher
@@ -49,11 +53,15 @@ class MainActivity : AppCompatActivity() {
 
     private var calendarOptions: List<CalendarOption> = emptyList()
     private val brandOptions: List<DeviceBrand> = DeviceBrand.selectableGuides()
+    private val presetOptions: List<CgmPreset> = CgmPreset.entries.toList()
     private var selectedGuideBrand: DeviceBrand = DeviceBrand.GOOGLE_AOSP
+    private var selectedPreset: CgmPreset = CgmPreset.OTTAI_5M
 
     private var suppressCalendarSelection = false
     private var suppressLanguageSelection = false
     private var suppressBrandSelection = false
+    private var suppressPresetSelection = false
+    private var suppressAutoCustomSwitch = false
 
     private val calendarPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -74,10 +82,14 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         prefs = BridgePrefs(this)
+        if (prefs.migrateToV2IfNeeded()) {
+            showToast(getString(R.string.toast_migrated_v2))
+        }
         BridgeNotifications.ensureChannels(this)
         applySystemBarInsets()
         syncLanguageToggleFromAppCompat()
         setupDeviceBrandSection()
+        setupCgmPresetSection()
         bindStaticInputsFromPrefs()
         setupListeners()
         observePipelineUpdates()
@@ -153,11 +165,30 @@ class MainActivity : AppCompatActivity() {
         binding.tvBrandGuide.text = DeviceSettingsLauncher.brandGuideText(this, selectedGuideBrand)
     }
 
+    private fun setupCgmPresetSection() {
+        selectedPreset = CgmPreset.fromId(prefs.cgmProfileId)
+        val labels = presetOptions.map { presetDisplayName(it) }
+
+        suppressPresetSelection = true
+        binding.spinnerCgmPreset.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            labels
+        )
+        val idx = presetOptions.indexOf(selectedPreset).coerceAtLeast(0)
+        binding.spinnerCgmPreset.setSelection(idx)
+        suppressPresetSelection = false
+
+        binding.tvCgmPresetHint.text = presetHintText(selectedPreset)
+    }
+
     private fun bindStaticInputsFromPrefs() {
+        suppressAutoCustomSwitch = true
         binding.switchBridgeEnabled.isChecked = prefs.bridgeEnabled
         binding.etLowThreshold.setText(prefs.lowThreshold.toString())
         binding.etHighThreshold.setText(prefs.highThreshold.toString())
-        binding.etTtlMinutes.setText(prefs.ttlMinutes.toString())
+        binding.etCalendarDisplayMinutes.setText(prefs.calendarDisplayMinutes.toString())
+        binding.etDisconnectAlertMinutes.setText(prefs.disconnectAlertMinutes.toString())
         binding.switchStaleAlert.isChecked = prefs.staleAlertEnabled
         binding.etTargetPackages.setText(prefs.targetPackages)
         binding.etCustomRegex.setText(prefs.customRegex)
@@ -173,6 +204,8 @@ class MainActivity : AppCompatActivity() {
             CalendarUpdateStrategy.UPDATE_IN_PLACE -> binding.rbUpdateInPlace.isChecked = true
             CalendarUpdateStrategy.DELETE_AND_INSERT -> binding.rbDeleteInsert.isChecked = true
         }
+        suppressAutoCustomSwitch = false
+        updateDisplayWindowWarning()
     }
 
     private fun setupListeners() {
@@ -281,6 +314,52 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        binding.spinnerCgmPreset.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (suppressPresetSelection) return
+                val chosen = presetOptions.getOrNull(position) ?: return
+                selectedPreset = chosen
+                prefs.cgmProfileId = chosen.id
+                binding.tvCgmPresetHint.text = presetHintText(chosen)
+
+                if (chosen != CgmPreset.CUSTOM) {
+                    suppressAutoCustomSwitch = true
+                    binding.etCalendarDisplayMinutes.setText(chosen.defaultDisplayMinutes.toString())
+                    binding.etDisconnectAlertMinutes.setText(chosen.defaultAlertMinutes.toString())
+                    binding.etTargetPackages.setText(chosen.defaultPackages)
+                    prefs.minWriteIntervalSec = chosen.defaultMinWriteIntervalSec
+                    suppressAutoCustomSwitch = false
+                }
+                updateDisplayWindowWarning()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        val timingWatcher = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                if (suppressAutoCustomSwitch) return
+                val displayMin = binding.etCalendarDisplayMinutes.text?.toString()?.toIntOrNull()
+                val alertMin = binding.etDisconnectAlertMinutes.text?.toString()?.toIntOrNull()
+                if (selectedPreset != CgmPreset.CUSTOM &&
+                    (displayMin != selectedPreset.defaultDisplayMinutes ||
+                        alertMin != selectedPreset.defaultAlertMinutes)
+                ) {
+                    selectedPreset = CgmPreset.CUSTOM
+                    prefs.cgmProfileId = CgmPreset.CUSTOM.id
+                    suppressPresetSelection = true
+                    binding.spinnerCgmPreset.setSelection(presetOptions.indexOf(CgmPreset.CUSTOM).coerceAtLeast(0))
+                    suppressPresetSelection = false
+                    binding.tvCgmPresetHint.text = presetHintText(CgmPreset.CUSTOM)
+                }
+                updateDisplayWindowWarning()
+            }
+        }
+        binding.etCalendarDisplayMinutes.addTextChangedListener(timingWatcher)
+        binding.etDisconnectAlertMinutes.addTextChangedListener(timingWatcher)
+
         binding.btnRefreshCalendars.setOnClickListener {
             refreshCalendars()
             showToast(getString(R.string.toast_calendars_refreshed))
@@ -348,6 +427,16 @@ class MainActivity : AppCompatActivity() {
             refreshAllUi()
         }
 
+        binding.btnUseAltPort.setOnClickListener {
+            prefs.nightscoutPort = BridgePrefs.ALT_NIGHTSCOUT_PORT
+            binding.etNightscoutPort.setText(BridgePrefs.ALT_NIGHTSCOUT_PORT.toString())
+            if (prefs.bridgeEnabled) {
+                BridgeForegroundService.start(this)
+            }
+            showToast(getString(R.string.toast_port_switched))
+            refreshAllUi()
+        }
+
         binding.btnCopyNsUrl.setOnClickListener {
             val port = binding.etNightscoutPort.text?.toString()?.toIntOrNull() ?: prefs.nightscoutPort
             val url = "http://127.0.0.1:$port/api/v1/entries"
@@ -360,6 +449,10 @@ class MainActivity : AppCompatActivity() {
             saveConfigFromInputs()
         }
 
+        binding.btnShareLogs.setOnClickListener {
+            shareCapturedLogs()
+        }
+
         binding.btnClearLogs.setOnClickListener {
             prefs.clearNotificationLogs()
             refreshNotificationLogs()
@@ -369,15 +462,20 @@ class MainActivity : AppCompatActivity() {
     private fun saveConfigFromInputs() {
         val low = binding.etLowThreshold.text?.toString()?.toFloatOrNull()
         val high = binding.etHighThreshold.text?.toString()?.toFloatOrNull()
-        val ttl = binding.etTtlMinutes.text?.toString()?.toIntOrNull()
+        val displayMin = binding.etCalendarDisplayMinutes.text?.toString()?.toIntOrNull()
+        val alertMin = binding.etDisconnectAlertMinutes.text?.toString()?.toIntOrNull()
         val port = binding.etNightscoutPort.text?.toString()?.toIntOrNull()
 
         if (low == null || high == null || low >= high) {
             showToast(getString(R.string.toast_invalid_thresholds))
             return
         }
-        if (ttl == null || ttl !in 5..60) {
-            showToast(getString(R.string.toast_invalid_ttl))
+        if (displayMin == null || displayMin !in 2..60) {
+            showToast(getString(R.string.toast_invalid_display_minutes))
+            return
+        }
+        if (alertMin == null || alertMin !in 5..180) {
+            showToast(getString(R.string.toast_invalid_alert_minutes))
             return
         }
         if (port == null || port !in 1024..65535) {
@@ -385,9 +483,16 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        prefs.cgmProfileId = selectedPreset.id
         prefs.lowThreshold = low
         prefs.highThreshold = high
-        prefs.ttlMinutes = ttl
+        prefs.calendarDisplayMinutes = displayMin
+        prefs.disconnectAlertMinutes = alertMin
+        prefs.minWriteIntervalSec = if (selectedPreset != CgmPreset.CUSTOM) {
+            selectedPreset.defaultMinWriteIntervalSec
+        } else {
+            if (displayMin <= 3) 90 else 0
+        }
         prefs.staleAlertEnabled = binding.switchStaleAlert.isChecked
         prefs.targetPackages = binding.etTargetPackages.text?.toString().orEmpty()
         prefs.customRegex = binding.etCustomRegex.text?.toString().orEmpty()
@@ -400,6 +505,70 @@ class MainActivity : AppCompatActivity() {
         }
         showToast(getString(R.string.toast_config_saved))
         refreshAllUi()
+    }
+
+    private fun updateDisplayWindowWarning() {
+        val displayMin = binding.etCalendarDisplayMinutes.text?.toString()?.toIntOrNull()
+        if (displayMin != null && selectedPreset != CgmPreset.CUSTOM && displayMin <= selectedPreset.cadenceMinutes) {
+            binding.tvDisplayWindowWarning.text = getString(
+                R.string.warning_display_le_cadence,
+                displayMin,
+                selectedPreset.cadenceMinutes
+            )
+            binding.tvDisplayWindowWarning.visibility = View.VISIBLE
+        } else {
+            binding.tvDisplayWindowWarning.visibility = View.GONE
+        }
+    }
+
+    private fun shareCapturedLogs() {
+        val logs = prefs.getNotificationLogs()
+        if (logs.isEmpty()) {
+            showToast(getString(R.string.toast_no_logs_to_share))
+            return
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.share_logs_title))
+            putExtra(Intent.EXTRA_TEXT, binding.tvNotificationLogs.text.toString())
+        }
+        startActivity(Intent.createChooser(intent, getString(R.string.share_logs_title)))
+    }
+
+    private fun presetDisplayName(preset: CgmPreset): String {
+        val resId = when (preset) {
+            CgmPreset.OTTAI_5M -> R.string.cgm_preset_ottai_5m
+            CgmPreset.JUGGLUCO_1M -> R.string.cgm_preset_juggluco_1m
+            CgmPreset.XDRIP_5M -> R.string.cgm_preset_xdrip_5m
+            CgmPreset.SYAI_5M -> R.string.cgm_preset_syai_5m
+            CgmPreset.AIDEX_X_1M -> R.string.cgm_preset_aidex_x_1m
+            CgmPreset.YUWELL_3M -> R.string.cgm_preset_yuwell_3m
+            CgmPreset.SINOCARE_3M -> R.string.cgm_preset_sinocare_3m
+            CgmPreset.MEDTRUM_2M -> R.string.cgm_preset_medtrum_2m
+            CgmPreset.CUSTOM -> R.string.cgm_preset_custom
+        }
+        return getString(resId)
+    }
+
+    private fun presetHintText(preset: CgmPreset): String {
+        if (preset == CgmPreset.CUSTOM) {
+            return getString(R.string.preset_hint_custom)
+        }
+        return buildString {
+            append(
+                getString(
+                    R.string.preset_hint_format,
+                    preset.tier.name,
+                    preset.cadenceMinutes,
+                    preset.defaultMinWriteIntervalSec
+                )
+            )
+            if (preset.defaultPackages.isBlank()) {
+                append(getString(R.string.preset_hint_broadcast_note))
+            } else if (preset.tier == SupportTier.D) {
+                append(getString(R.string.preset_hint_tier_d_note))
+            }
+        }
     }
 
     private fun observePipelineUpdates() {
@@ -505,6 +674,13 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.status_not_synced_yet)
         }
         binding.tvCalendarSyncStatus.text = getString(R.string.status_calendar_line, syncStatusText)
+
+        if (prefs.nightscoutEnabled && BridgeForegroundService.nightscoutPortConflict) {
+            binding.tvPortConflict.text = getString(R.string.port_conflict_message, prefs.nightscoutPort)
+            binding.layoutPortConflict.visibility = View.VISIBLE
+        } else {
+            binding.layoutPortConflict.visibility = View.GONE
+        }
 
         refreshPermissionsUi()
         refreshNotificationLogs()

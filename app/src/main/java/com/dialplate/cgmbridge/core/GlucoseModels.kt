@@ -3,6 +3,7 @@ package com.dialplate.cgmbridge.core
 enum class InputSource {
     NOTIFICATION,
     LOCAL_BROADCAST,
+    JUGGLUCO_BROADCAST,
     LOCAL_NIGHTSCOUT,
     MANUAL_TEST
 }

@@ -20,6 +20,7 @@ object AppLocaleHelper {
         val resId = when (source) {
             InputSource.NOTIFICATION -> R.string.source_notification
             InputSource.LOCAL_BROADCAST -> R.string.source_local_broadcast
+            InputSource.JUGGLUCO_BROADCAST -> R.string.source_juggluco_broadcast
             InputSource.LOCAL_NIGHTSCOUT -> R.string.source_local_nightscout
             InputSource.MANUAL_TEST -> R.string.source_manual_test
         }

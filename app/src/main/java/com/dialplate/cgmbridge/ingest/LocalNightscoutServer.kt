@@ -9,6 +9,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
+import java.net.BindException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -35,16 +36,21 @@ class LocalNightscoutServer(
     var lastError: String? = null
         private set
 
+    @Volatile
+    var portConflict: Boolean = false
+        private set
+
     fun isRunning(): Boolean = running && serverSocket?.isClosed == false
 
     fun start(): Boolean {
         if (isRunning()) return true
-        return runCatching {
+        return try {
             val socket = ServerSocket(port, 16, InetAddress.getByName("127.0.0.1"))
             serverSocket = socket
             workerPool = Executors.newFixedThreadPool(4)
             running = true
             lastError = null
+            portConflict = false
 
             acceptThread = Thread({
                 while (running && !socket.isClosed) {
@@ -60,8 +66,14 @@ class LocalNightscoutServer(
                 start()
             }
             true
-        }.getOrElse { ex ->
+        } catch (ex: BindException) {
             running = false
+            portConflict = true
+            lastError = ex.message ?: "Port $port in use"
+            false
+        } catch (ex: Exception) {
+            running = false
+            portConflict = false
             lastError = ex.message ?: ex.javaClass.simpleName
             false
         }
@@ -144,7 +156,11 @@ class LocalNightscoutServer(
                         writeResponse(s, 200, "OK", resp)
                     }
 
-                    method == "GET" && (path == "/api/v1/entries.json" || path == "/api/v1/entries/sgv.json") -> {
+                    method == "GET" && (
+                        path == "/api/v1/entries.json" ||
+                            path == "/api/v1/entries/sgv.json" ||
+                            path == "/api/v1/entries/current.json"
+                        ) -> {
                         val reading = BridgePrefs(context).getLastReading()
                         val arr = JSONArray()
                         if (reading != null) {

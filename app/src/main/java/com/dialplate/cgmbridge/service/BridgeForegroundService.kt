@@ -45,6 +45,7 @@ class BridgeForegroundService : Service() {
         }
 
         val prefs = BridgePrefs(applicationContext)
+        prefs.migrateToV2IfNeeded()
         val notification = BridgeNotifications.buildKeepAliveNotification(
             context = applicationContext,
             reading = prefs.getLastReading(),
@@ -68,6 +69,7 @@ class BridgeForegroundService : Service() {
         isRunning = false
         activeNightscoutPort = -1
         nightscoutRunning = false
+        nightscoutPortConflict = false
         monitorJob?.cancel()
         nightscoutServer?.stop()
         nightscoutServer = null
@@ -84,6 +86,8 @@ class BridgeForegroundService : Service() {
             nightscoutServer?.stop()
             nightscoutServer = null
             nightscoutRunning = false
+            nightscoutPortConflict = false
+            lastServerError = null
             activeNightscoutPort = -1
             return
         }
@@ -92,6 +96,8 @@ class BridgeForegroundService : Service() {
         val current = nightscoutServer
         if (current != null && current.port == desiredPort && current.isRunning()) {
             nightscoutRunning = true
+            nightscoutPortConflict = false
+            lastServerError = null
             activeNightscoutPort = desiredPort
             return
         }
@@ -105,6 +111,7 @@ class BridgeForegroundService : Service() {
         val started = server.start()
         nightscoutServer = server
         nightscoutRunning = started
+        nightscoutPortConflict = server.portConflict
         activeNightscoutPort = if (started) desiredPort else -1
         lastServerError = server.lastError
     }
@@ -123,17 +130,19 @@ class BridgeForegroundService : Service() {
         val prefs = BridgePrefs(applicationContext)
         if (!prefs.bridgeEnabled) return
         val last = prefs.getLastReading() ?: return
+        val lastActivityMs = if (prefs.lastSeenAtMs > 0L) prefs.lastSeenAtMs else last.timestampMs
         val now = System.currentTimeMillis()
+        val alertMinutes = prefs.disconnectAlertMinutes
         val shouldFire = StaleMonitorState.shouldFireDisconnectAlert(
-            lastReadingTimeMs = last.timestampMs,
+            lastReadingTimeMs = lastActivityMs,
             nowMs = now,
-            staleMinutes = prefs.ttlMinutes,
+            staleMinutes = alertMinutes,
             alertAlreadySent = prefs.disconnectAlertSent,
             alertEnabled = prefs.staleAlertEnabled
         )
         if (shouldFire) {
             prefs.disconnectAlertSent = true
-            BridgeNotifications.showDisconnectAlert(applicationContext, prefs.ttlMinutes, last)
+            BridgeNotifications.showDisconnectAlert(applicationContext, alertMinutes, last)
             GlucosePipeline.notifyUiChanged()
         }
     }
@@ -175,6 +184,10 @@ class BridgeForegroundService : Service() {
 
         @Volatile
         var activeNightscoutPort: Int = -1
+            private set
+
+        @Volatile
+        var nightscoutPortConflict: Boolean = false
             private set
 
         @Volatile

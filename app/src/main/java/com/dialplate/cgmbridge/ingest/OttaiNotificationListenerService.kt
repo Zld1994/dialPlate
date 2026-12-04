@@ -16,6 +16,7 @@ import com.dialplate.cgmbridge.core.BridgePrefs
 import com.dialplate.cgmbridge.core.GlucoseParser
 import com.dialplate.cgmbridge.core.GlucosePipeline
 import com.dialplate.cgmbridge.core.NotificationLogEntry
+import com.dialplate.cgmbridge.core.PackageMatcher
 import com.dialplate.cgmbridge.core.PipelineStatus
 
 class OttaiNotificationListenerService : NotificationListenerService() {
@@ -43,8 +44,8 @@ class OttaiNotificationListenerService : NotificationListenerService() {
         if (pkg == applicationContext.packageName) return
 
         val prefs = BridgePrefs(applicationContext)
-        val targets = prefs.getTargetPackageSet()
-        if (targets.isNotEmpty() && pkg !in targets) return
+        val rawRules = prefs.targetPackages
+        if (rawRules.isBlank() || !PackageMatcher.matchesAny(pkg, rawRules)) return
 
         val notification = sbn.notification ?: return
         val extras = notification.extras
@@ -95,6 +96,10 @@ class OttaiNotificationListenerService : NotificationListenerService() {
                 )
                 PipelineStatus.DUPLICATE_IGNORED -> loc.getString(R.string.outcome_duplicate)
                 PipelineStatus.PAUSED -> loc.getString(R.string.outcome_paused)
+                PipelineStatus.THROTTLED -> loc.getString(
+                    R.string.outcome_throttled,
+                    outcome.reading?.formattedTitle.orEmpty()
+                )
                 PipelineStatus.CALENDAR_FAILED -> outcome.syncResult?.message
                     ?: loc.getString(R.string.outcome_calendar_failed)
             }

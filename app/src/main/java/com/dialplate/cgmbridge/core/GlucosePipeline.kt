@@ -11,6 +11,7 @@ enum class PipelineStatus {
     SYNCED,
     DUPLICATE_IGNORED,
     PAUSED,
+    THROTTLED,
     CALENDAR_FAILED
 }
 
@@ -39,6 +40,11 @@ object GlucosePipeline {
                 return PipelineOutcome(PipelineStatus.DUPLICATE_IGNORED, reading = previous)
             }
 
+            val now = System.currentTimeMillis()
+            val resolvedArrow = input.trendArrow.ifBlank {
+                GlucoseFormatter.inferTrendArrow(previous, input.mmol, input.timestampMs)
+            }
+
             val delta = GlucoseFormatter.computeDelta(
                 previous = previous,
                 currentMmol = input.mmol,
@@ -48,7 +54,7 @@ object GlucosePipeline {
             val title = GlucoseFormatter.formatTitle(
                 mmol = input.mmol,
                 deltaMmol = delta,
-                trendArrow = input.trendArrow,
+                trendArrow = resolvedArrow,
                 lowThreshold = prefs.lowThreshold.toDouble(),
                 highThreshold = prefs.highThreshold.toDouble()
             )
@@ -56,7 +62,7 @@ object GlucosePipeline {
             val processed = ProcessedReading(
                 mmol = GlucoseFormatter.roundToOneDecimal(input.mmol),
                 deltaMmol = delta,
-                trendArrow = input.trendArrow,
+                trendArrow = resolvedArrow,
                 formattedTitle = title,
                 timestampMs = input.timestampMs,
                 source = input.source,
@@ -64,8 +70,23 @@ object GlucosePipeline {
             )
 
             prefs.saveLastReading(processed)
-            prefs.disconnectAlertSent = false
-            BridgeNotifications.cancelDisconnectAlert(appContext)
+            if ((now - input.timestampMs) < prefs.disconnectAlertMinutes * 60_000L) {
+                prefs.lastSeenAtMs = now
+                prefs.disconnectAlertSent = false
+                BridgeNotifications.cancelDisconnectAlert(appContext)
+            }
+
+            val minIntervalMs = prefs.minWriteIntervalSec.coerceIn(0, 600) * 1000L
+            val shouldThrottle = input.source != InputSource.MANUAL_TEST &&
+                minIntervalMs > 0L &&
+                (now - prefs.lastCalendarSyncTimeMs) < minIntervalMs &&
+                now < (prefs.lastEventEndMs - 30_000L)
+
+            if (shouldThrottle) {
+                BridgeNotifications.updateKeepAliveIfActive(appContext, processed, prefs)
+                notifyUiChanged()
+                return PipelineOutcome(PipelineStatus.THROTTLED, processed)
+            }
 
             val syncResult = CalendarSyncManager.upsertReading(appContext, processed, prefs)
             BridgeNotifications.updateKeepAliveIfActive(appContext, processed, prefs)
@@ -101,6 +122,7 @@ object GlucosePipeline {
                 sourceTimeLabel = null
             )
             prefs.saveLastReading(sample)
+            prefs.lastSeenAtMs = now
             prefs.disconnectAlertSent = false
             BridgeNotifications.cancelDisconnectAlert(appContext)
             val result = CalendarSyncManager.upsertReading(appContext, sample, prefs)
