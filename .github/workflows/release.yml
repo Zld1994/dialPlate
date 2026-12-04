@@ -103,7 +103,7 @@ jobs:
           fi
           VERIFY_OUT="$("$APKSIGNER" verify --verbose --print-certs "$APK_IN")"
           printf '%s\n' "$VERIFY_OUT"
-          APK_CERT_SHA256="$(printf '%s\n' "$VERIFY_OUT" | sed -n 's/.*Signer #1 certificate SHA-256 digest: \([0-9a-fA-F]*\).*/\1/p' | head -n 1)"
+          APK_CERT_SHA256="$(printf '%s\n' "$VERIFY_OUT" | sed -n 's/.*certificate SHA-256 digest: \([0-9a-fA-F]*\).*/\1/p' | head -n 1)"
           if [ -z "$APK_CERT_SHA256" ]; then
             echo "::error::Failed to extract Signer #1 SHA-256 digest from apksigner output"
             exit 1
