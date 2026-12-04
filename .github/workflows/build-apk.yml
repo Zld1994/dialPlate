@@ -26,8 +26,8 @@ jobs:
         with:
           gradle-version: 8.10.2
 
-      - name: Run unit tests and build Debug APK
-        run: gradle testDebugUnitTest assembleDebug --stacktrace
+      - name: Run unit tests, release lint, and build Debug APK
+        run: gradle testDebugUnitTest lintVitalRelease assembleDebug --stacktrace
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4

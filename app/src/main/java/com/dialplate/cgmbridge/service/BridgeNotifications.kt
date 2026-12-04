@@ -1,6 +1,7 @@
 package com.dialplate.cgmbridge.service
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -108,6 +109,7 @@ object BridgeNotifications {
             .build()
     }
 
+    @SuppressLint("MissingPermission")
     fun updateKeepAliveIfActive(
         context: Context,
         reading: ProcessedReading?,
@@ -120,6 +122,7 @@ object BridgeNotifications {
         }
     }
 
+    @SuppressLint("MissingPermission")
     fun showDisconnectAlert(context: Context, staleMinutes: Int, lastReading: ProcessedReading?) {
         if (!hasPostNotificationPermission(context)) return
         ensureChannels(context)

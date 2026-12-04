@@ -6,6 +6,7 @@
 
 [English](./README.md) | 简体中文
 
+[![Latest Release](https://img.shields.io/github/v/release/Zld1994/dialPlate?color=1B6B46&label=Release)](https://github.com/Zld1994/dialPlate/releases/latest)
 [![Build Debug APK](https://github.com/Zld1994/dialPlate/actions/workflows/build-apk.yml/badge.svg)](https://github.com/Zld1994/dialPlate/actions/workflows/build-apk.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1B6B46.svg)](./LICENSE)
 [![Android](https://img.shields.io/badge/Android-8.0%2B%20%7C%20HarmonyOS%204.x-3DDC84.svg)](#平台与各品牌手机兼容矩阵)
@@ -125,7 +126,8 @@ dialPlate 原生兼容 **Android 8.0+（API 26–35）** 与 **华为 HarmonyOS 
 ## 快速上手
 
 1. **下载并安装 APK**：
-   - 前往 [GitHub Actions](https://github.com/Zld1994/dialPlate/actions/workflows/build-apk.yml) 下载最新 **`dialPlate-debug-apk`** 并安装。
+   - 前往 [GitHub Releases](https://github.com/Zld1994/dialPlate/releases/latest) 直接下载正式签名版 **`dialPlate-vX.Y.Z-release.apk`** 并安装（无需登录 GitHub；后续新版本支持直接覆盖升级且保留配置）。
+   - *（可选）*如需体验最新开发测试包，可在 [GitHub Actions](https://github.com/Zld1994/dialPlate/actions/workflows/build-apk.yml) 下载 `dialPlate-debug-apk`。首次从 Debug 版切换至正式签名 Release 版前需先卸载旧版一次。
 2. **选择你的 CGM 品牌预设**：
    - 在配置卡选择对应预设（如 **欧态 M8/M9 · 5 分钟** 或 **Juggluco · 1 分钟**），自动填充日历跨度、断联阈值与包名规则。
    - 若搭配 **Juggluco**：在 Juggluco 菜单 `设置 → Glucodata 广播` 中勾选 **dialPlate**；若同时开了 Juggluco Web 服务器导致 `17580` 端口冲突，点界面提示的 **「改用 17590」** 即可。
@@ -149,6 +151,7 @@ dialPlate 原生兼容 **Android 8.0+（API 26–35）** 与 **华为 HarmonyOS 
   gradle testDebugUnitTest assembleDebug --stacktrace
   ```
 - 每次推送到 `main` 分支或发起 Pull Request，都会通过 [build-apk.yml](.github/workflows/build-apk.yml) 自动运行单测并上传 APK 产物。
+- 推送 `v*` 版本标签时，会自动触发 [release.yml](.github/workflows/release.yml) 运行单测、构建并校验正式签名 Release APK、生成 `SHA256SUMS.txt` 并发布 GitHub Release。
 
 ---
 

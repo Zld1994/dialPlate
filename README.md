@@ -6,6 +6,7 @@
 
 English | [简体中文](./README.zh-CN.md)
 
+[![Latest Release](https://img.shields.io/github/v/release/Zld1994/dialPlate?color=1B6B46&label=Release)](https://github.com/Zld1994/dialPlate/releases/latest)
 [![Build Debug APK](https://github.com/Zld1994/dialPlate/actions/workflows/build-apk.yml/badge.svg)](https://github.com/Zld1994/dialPlate/actions/workflows/build-apk.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1B6B46.svg)](./LICENSE)
 [![Android](https://img.shields.io/badge/Android-8.0%2B%20%7C%20HarmonyOS%204.x-3DDC84.svg)](#platform--phone-brand-compatibility)
@@ -125,7 +126,8 @@ The formatted calendar event title omits redundant timestamps because the watch'
 ## Quick Start
 
 1. **Download & Install APK**:
-   - Download **`dialPlate-debug-apk`** from [GitHub Actions](https://github.com/Zld1994/dialPlate/actions/workflows/build-apk.yml) and install it.
+   - Download the signed **`dialPlate-vX.Y.Z-release.apk`** directly from [GitHub Releases](https://github.com/Zld1994/dialPlate/releases/latest) (no GitHub login required; future releases upgrade in place without losing settings).
+   - *(Optional)* Bleeding-edge test builds (`dialPlate-debug-apk`) are also archived in [GitHub Actions](https://github.com/Zld1994/dialPlate/actions/workflows/build-apk.yml). Switching between a Debug APK and a signed Release APK requires uninstalling the old build once.
 2. **Pick Your CGM Preset**:
    - Choose your sensor preset (e.g., **Ottai M8/M9 · 5 min** or **Juggluco · 1 min**) to auto-fill Watch Span, Disconnect Threshold, and Package Rules.
    - If using **Juggluco**: in Juggluco `Settings → Glucodata broadcast`, tick **dialPlate**; if port `17580` conflicts with Juggluco's web server, tap **Switch to 17590**.
@@ -149,6 +151,7 @@ The formatted calendar event title omits redundant timestamps because the watch'
   gradle testDebugUnitTest assembleDebug --stacktrace
   ```
 - Every push to `main` and every pull request automatically runs tests and uploads the Debug APK via [build-apk.yml](.github/workflows/build-apk.yml).
+- Pushing a version tag (`v*`) triggers [release.yml](.github/workflows/release.yml) to run unit tests, build and verify the signed Release APK, generate `SHA256SUMS.txt`, and publish the GitHub Release automatically.
 
 ---
 
