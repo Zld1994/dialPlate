@@ -286,6 +286,7 @@
     <string name="outcome_no_glucose">No glucose reading parsed</string>
     <string name="outcome_synced">Synced: %1$s</string>
     <string name="outcome_duplicate">Duplicate reading skipped</string>
+    <string name="outcome_stale_ignored">Older reading ignored</string>
     <string name="outcome_paused">Bridge paused</string>
     <string name="outcome_throttled">Throttled (kept %1$s)</string>
     <string name="outcome_calendar_failed">Calendar write failed</string>
@@ -307,6 +308,7 @@
     <string name="notif_disconnect_title">No glucose update for %1$d min</string>
     <string name="notif_disconnect_text">%1$s. Calendar event expired; check CGM Bluetooth &amp; background settings.</string>
     <string name="notif_disconnect_big_text">%1$s. The glucose schedule on your watch has expired. Please check your CGM Bluetooth connection and phone background limits.</string>
+    <string name="notif_action_stop">Stop</string>
 
     <!-- Calendar Sync Messages -->
     <string name="cal_local_display_name">Glucose Monitor</string>

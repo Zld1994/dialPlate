@@ -122,6 +122,11 @@ object BridgeNotifications {
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setContentIntent(launchMainPendingIntent(context, 0))
+            .addAction(
+                R.drawable.ic_pause_circle,
+                loc.getString(R.string.notif_action_stop),
+                stopBridgePendingIntent(context, 2)
+            )
             .build()
     }
 
@@ -163,6 +168,11 @@ object BridgeNotifications {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(launchMainPendingIntent(context, 1))
+            .addAction(
+                R.drawable.ic_pause_circle,
+                loc.getString(R.string.notif_action_stop),
+                stopBridgePendingIntent(context, 3)
+            )
             .build()
 
         runCatching {
@@ -174,6 +184,24 @@ object BridgeNotifications {
         runCatching {
             NotificationManagerCompat.from(context).cancel(ID_DISCONNECT)
         }
+    }
+
+    fun cancelKeepAlive(context: Context) {
+        runCatching {
+            NotificationManagerCompat.from(context).cancel(ID_KEEPALIVE)
+        }
+    }
+
+    private fun stopBridgePendingIntent(context: Context, requestCode: Int): PendingIntent {
+        val stopIntent = Intent(context, BridgeForegroundService::class.java).apply {
+            action = BridgeForegroundService.ACTION_STOP
+        }
+        return PendingIntent.getService(
+            context,
+            requestCode,
+            stopIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
     private fun launchMainPendingIntent(context: Context, requestCode: Int): PendingIntent {

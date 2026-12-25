@@ -191,7 +191,13 @@ object CalendarSyncManager {
         val effectiveMode = if (displayMinutes <= 6) CalendarWindowMode.IN_PROGRESS else prefs.windowMode
         val (dtStart, dtEnd) = when (effectiveMode) {
             CalendarWindowMode.IN_PROGRESS -> {
-                val start = minOf(reading.timestampMs, now)
+                // A stale timestamp (e.g. an OEM notification that keeps its old
+                // postTime) must not create an event that already ends in a minute.
+                val start = if (reading.timestampMs in (now - displayMs)..now) {
+                    reading.timestampMs
+                } else {
+                    now
+                }
                 val end = maxOf(start + displayMs, now + 60_000L)
                 start to end
             }

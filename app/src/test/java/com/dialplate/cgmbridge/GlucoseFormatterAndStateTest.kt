@@ -4,6 +4,7 @@ import com.dialplate.cgmbridge.core.GlucoseFormatter
 import com.dialplate.cgmbridge.core.InputSource
 import com.dialplate.cgmbridge.core.ProcessedReading
 import com.dialplate.cgmbridge.core.RawGlucoseInput
+import com.dialplate.cgmbridge.core.ReadingTimePolicy
 import com.dialplate.cgmbridge.core.StaleMonitorState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -86,6 +87,61 @@ class GlucoseFormatterAndStateTest {
             source = InputSource.MANUAL_TEST
         )
         assertFalse(GlucoseFormatter.isDuplicateReading(prev, manual))
+    }
+
+    @Test
+    fun sameLabelAfterLongPauseIsNotTreatedAsDuplicate() {
+        val prev = ProcessedReading(
+            mmol = 4.9,
+            deltaMmol = 0.0,
+            trendArrow = "→",
+            formattedTitle = "4.9→ 0.0",
+            timestampMs = 1_796_310_676_153L,
+            source = InputSource.NOTIFICATION,
+            sourceTimeLabel = "下午11:11"
+        )
+        val nextDaySameLabel = RawGlucoseInput(
+            mmol = 4.9,
+            trendArrow = "→",
+            timestampMs = 1_796_310_676_153L + 24 * 60 * 60_000L,
+            source = InputSource.NOTIFICATION,
+            sourceTimeLabel = "下午11:11"
+        )
+        assertFalse(GlucoseFormatter.isDuplicateReading(prev, nextDaySameLabel))
+
+        val repostBeyondWindow = nextDaySameLabel.copy(
+            timestampMs = prev.timestampMs + ReadingTimePolicy.DUPLICATE_REPOST_WINDOW_MS + 1_000L
+        )
+        assertFalse(GlucoseFormatter.isDuplicateReading(prev, repostBeyondWindow))
+    }
+
+    @Test
+    fun liveNotificationUsesReceiveTimeAndActiveScanSkipsStalePosts() {
+        val now = 10_000_000_000L
+        val oldPostTime = now - 2 * 60 * 60_000L
+
+        assertEquals(
+            now,
+            ReadingTimePolicy.timestampForNotification(oldPostTime, now, isActiveScan = false)
+        )
+        assertEquals(
+            oldPostTime,
+            ReadingTimePolicy.timestampForNotification(oldPostTime, now, isActiveScan = true)
+        )
+        assertTrue(
+            ReadingTimePolicy.isStaleActiveNotification(
+                postTimeMs = oldPostTime,
+                nowMs = now,
+                disconnectAlertMinutes = 15
+            )
+        )
+        assertFalse(
+            ReadingTimePolicy.isStaleActiveNotification(
+                postTimeMs = now - 4 * 60_000L,
+                nowMs = now,
+                disconnectAlertMinutes = 15
+            )
+        )
     }
 
     @Test

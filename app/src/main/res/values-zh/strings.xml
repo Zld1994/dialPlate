@@ -286,6 +286,7 @@
     <string name="outcome_no_glucose">未解析到血糖</string>
     <string name="outcome_synced">已同步: %1$s</string>
     <string name="outcome_duplicate">重复读数已跳过</string>
+    <string name="outcome_stale_ignored">已忽略过期读数</string>
     <string name="outcome_paused">桥接已暂停</string>
     <string name="outcome_throttled">写入节流已跳过 (%1$s)</string>
     <string name="outcome_calendar_failed">日历写入失败</string>
@@ -307,6 +308,7 @@
     <string name="notif_disconnect_title">血糖数据已超过 %1$d 分钟未更新</string>
     <string name="notif_disconnect_text">%1$s，表盘日程已过期，请检查蓝牙与后台保活</string>
     <string name="notif_disconnect_big_text">%1$s。系统日历中的表盘血糖日程已到达过期时间，请检查血糖 App 蓝牙连接与手机后台状态。</string>
+    <string name="notif_action_stop">停止</string>
 
     <!-- Calendar Sync Messages -->
     <string name="cal_local_display_name">血糖监测</string>

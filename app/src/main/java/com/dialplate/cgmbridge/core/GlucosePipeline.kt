@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 enum class PipelineStatus {
     SYNCED,
     DUPLICATE_IGNORED,
+    STALE_IGNORED,
     PAUSED,
     THROTTLED,
     CALENDAR_FAILED
@@ -41,6 +42,14 @@ object GlucosePipeline {
             }
 
             val now = System.currentTimeMillis()
+            // Never let an older replayed notification overwrite the current reading
+            // or move the watch schedule backwards.
+            if (input.source != InputSource.MANUAL_TEST &&
+                previous != null &&
+                input.timestampMs + 30_000L < previous.timestampMs
+            ) {
+                return PipelineOutcome(PipelineStatus.STALE_IGNORED, reading = previous)
+            }
             val resolvedArrow = input.trendArrow.ifBlank {
                 GlucoseFormatter.inferTrendArrow(previous, input.mmol, input.timestampMs)
             }

@@ -53,9 +53,13 @@ object GlucoseFormatter {
         val sameMmol = abs(roundToOneDecimal(previous.mmol) - roundToOneDecimal(input.mmol)) < 0.05
         if (!sameMmol) return false
 
+        // The notification's time label only contains HH:mm, so it repeats every day.
+        // A label match therefore only proves duplication while it is still recent;
+        // after a long pause (e.g. sensor stopped for a day) the same label is a new reading.
         if (input.source == InputSource.NOTIFICATION &&
             !input.sourceTimeLabel.isNullOrBlank() &&
-            previous.sourceTimeLabel == input.sourceTimeLabel
+            previous.sourceTimeLabel == input.sourceTimeLabel &&
+            abs(input.timestampMs - previous.timestampMs) <= ReadingTimePolicy.DUPLICATE_REPOST_WINDOW_MS
         ) {
             return true
         }

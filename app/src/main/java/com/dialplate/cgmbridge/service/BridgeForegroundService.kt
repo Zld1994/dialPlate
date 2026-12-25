@@ -39,12 +39,17 @@ class BridgeForegroundService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val prefs = BridgePrefs(applicationContext)
         if (intent?.action == ACTION_STOP) {
+            prefs.bridgeEnabled = false
+            BridgeNotifications.cancelDisconnectAlert(applicationContext)
+            BridgeNotifications.cancelKeepAlive(applicationContext)
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
+            GlucosePipeline.notifyUiChanged()
             return START_NOT_STICKY
         }
 
-        val prefs = BridgePrefs(applicationContext)
         prefs.migrateToV2IfNeeded()
         val notification = BridgeNotifications.buildKeepAliveNotification(
             context = applicationContext,
@@ -195,6 +200,7 @@ class BridgeForegroundService : Service() {
             private set
 
         fun start(context: Context) {
+            BridgePrefs(context.applicationContext).bridgeEnabled = true
             val intent = Intent(context, BridgeForegroundService::class.java).apply {
                 action = ACTION_START
             }
@@ -202,10 +208,15 @@ class BridgeForegroundService : Service() {
         }
 
         fun stop(context: Context) {
-            val intent = Intent(context, BridgeForegroundService::class.java).apply {
+            val app = context.applicationContext
+            BridgePrefs(app).bridgeEnabled = false
+            BridgeNotifications.cancelDisconnectAlert(app)
+            BridgeNotifications.cancelKeepAlive(app)
+            val intent = Intent(app, BridgeForegroundService::class.java).apply {
                 action = ACTION_STOP
             }
-            runCatching { context.startService(intent) }
+            runCatching { app.startService(intent) }
+            GlucosePipeline.notifyUiChanged()
         }
     }
 }

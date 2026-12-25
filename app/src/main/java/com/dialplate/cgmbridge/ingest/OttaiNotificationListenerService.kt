@@ -18,6 +18,7 @@ import com.dialplate.cgmbridge.core.GlucosePipeline
 import com.dialplate.cgmbridge.core.NotificationLogEntry
 import com.dialplate.cgmbridge.core.PackageMatcher
 import com.dialplate.cgmbridge.core.PipelineStatus
+import com.dialplate.cgmbridge.core.ReadingTimePolicy
 
 class OttaiNotificationListenerService : NotificationListenerService() {
 
@@ -28,18 +29,28 @@ class OttaiNotificationListenerService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         if (sbn == null) return
-        handleNotification(sbn)
+        handleNotification(sbn, isActiveScan = false)
     }
 
     private fun scanActiveNotifications() {
         runCatching {
+            val prefs = BridgePrefs(applicationContext)
+            val now = System.currentTimeMillis()
             activeNotifications?.forEach { sbn ->
-                handleNotification(sbn)
+                if (ReadingTimePolicy.isStaleActiveNotification(
+                        postTimeMs = sbn.postTime,
+                        nowMs = now,
+                        disconnectAlertMinutes = prefs.disconnectAlertMinutes
+                    )
+                ) {
+                    return@forEach
+                }
+                handleNotification(sbn, isActiveScan = true)
             }
         }
     }
 
-    private fun handleNotification(sbn: StatusBarNotification) {
+    private fun handleNotification(sbn: StatusBarNotification, isActiveScan: Boolean) {
         val pkg = sbn.packageName ?: return
         if (pkg == applicationContext.packageName) return
 
@@ -61,7 +72,11 @@ class OttaiNotificationListenerService : NotificationListenerService() {
             .distinct()
             .joinToString(" | ")
 
-        val readingTimestamp = sbn.postTime.takeIf { it > 0L } ?: System.currentTimeMillis()
+        val readingTimestamp = ReadingTimePolicy.timestampForNotification(
+            postTimeMs = sbn.postTime,
+            nowMs = System.currentTimeMillis(),
+            isActiveScan = isActiveScan
+        )
         var parsed = GlucoseParser.parseNotificationText(
             title = title,
             text = combinedBody,
@@ -95,6 +110,7 @@ class OttaiNotificationListenerService : NotificationListenerService() {
                     outcome.reading?.formattedTitle.orEmpty()
                 )
                 PipelineStatus.DUPLICATE_IGNORED -> loc.getString(R.string.outcome_duplicate)
+                PipelineStatus.STALE_IGNORED -> loc.getString(R.string.outcome_stale_ignored)
                 PipelineStatus.PAUSED -> loc.getString(R.string.outcome_paused)
                 PipelineStatus.THROTTLED -> loc.getString(
                     R.string.outcome_throttled,
